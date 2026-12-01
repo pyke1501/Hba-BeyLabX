@@ -37,6 +37,12 @@ npm run preview   # Preview production build
 
 Always run `npm test` and `npm run build` after code changes.
 
+The production build generates `dist/sw.js` via `scripts/build-offline.mjs` and `scripts/offline-worker.js`. The service worker precaches the app, catalogue assets and bundled Meta. Keep the manifest in sync if public asset paths change.
+
+The standard logger persists `matchDraft`; the field logger persists `fieldDraft`. Both round-trip through backup. Saving a match clears its draft in the same state update. `MatchCard.tsx` owns the display and opponent edits for saved matches.
+
+`inspectAssembly` distinguishes a valid configuration from one available in inventory. `validateDeck` checks distinct combos, valid assemblies and duplicate parts for Builder and the field logger. Recommendations check assembly validity even with inventory filtering off and use score bounds to prune the search without an arbitrary candidate limit.
+
 Cloudflare runs `worker.js` first for every request, redirects HTTP with 308 and serves HTTPS via the `ASSETS` binding for `dist/`. Preserve that routing and the headers in `public/_headers`. Keep the feed origin in `src/db/inputLimits.ts` synchronized with `connect-src`. The input limits apply to files, text and streamed Meta responses. Backup and Meta parsers remain in `src/db/storage.ts`.
 
 ---

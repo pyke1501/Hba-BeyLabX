@@ -385,18 +385,24 @@ export function recommendBest3on3Deck(
   benchmarks: ComboBenchmark[],
   canAssemble?: (triple: ComboBenchmark[]) => boolean
 ): RecommendedDeck3on3 | null {
-  const candidates = benchmarks.filter((b) => b.roundsPlayed > 0);
+  const candidates = benchmarks.filter((b) => b.roundsPlayed > 0)
+    .sort((a, b) => b.wilsonScore - a.wilsonScore);
   if (candidates.length < 3) return null;
 
   let bestComboTriple: [ComboBenchmark, ComboBenchmark, ComboBenchmark] | null = null;
   let bestScore = -1;
 
-  const limit = canAssemble ? candidates.length : Math.min(candidates.length, 20);
+  const limit = candidates.length;
+  const upperBound = (i: number, j: number, k: number) =>
+    (candidates[i].wilsonScore + candidates[j].wilsonScore + candidates[k].wilsonScore) / 3 + 6;
 
-  for (let i = 0; i < limit; i++) {
-    for (let j = i + 1; j < limit; j++) {
+  for (let i = 0; i < limit - 2; i++) {
+    if (upperBound(i, i + 1, i + 2) <= bestScore) break;
+    for (let j = i + 1; j < limit - 1; j++) {
+      if (upperBound(i, j, j + 1) <= bestScore) break;
       if (hasPartOverlap(candidates[i], candidates[j])) continue;
       for (let k = j + 1; k < limit; k++) {
+        if (upperBound(i, j, k) <= bestScore) break;
         if (
           hasPartOverlap(candidates[i], candidates[k]) ||
           hasPartOverlap(candidates[j], candidates[k])

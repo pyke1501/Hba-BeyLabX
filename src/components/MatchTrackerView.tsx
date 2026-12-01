@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
-  ChevronDown,
   ChevronUp,
   Plus,
   RotateCcw,
@@ -17,15 +16,19 @@ import {
   BeyCombo,
   BladePart,
   FinishType,
+  MatchDraft,
   MatchFormat,
   MatchRecord,
   MatchRound,
   StadiumType,
 } from '../types/beyblade';
 import { FinishBadge } from './Badges';
+import { MatchCard } from './MatchCard';
 import { PartImage } from './PartImage';
 
 interface MatchTrackerViewProps {
+  draft?: MatchDraft;
+  onDraft: (update: (previous: MatchDraft | undefined) => MatchDraft) => void;
   onEditMatch: (match: MatchRecord) => void;
   combos: BeyCombo[];
   blades: BladePart[];
@@ -51,6 +54,8 @@ const QUICK_OPPONENTS = [
 ];
 
 export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
+  draft,
+  onDraft,
   combos,
   blades,
   matches,
@@ -59,19 +64,22 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
   onDeleteMatch,
   initialOpenLogger = false,
 }) => {
-  const [showLogger, setShowLogger] = useState<boolean>(initialOpenLogger);
-  const [format, setFormat] = useState<MatchFormat>('FirstTo4');
-  const [stadium, setStadium] = useState<StadiumType>('Takara Tomy Xtreme');
-  const [tag, setTag] = useState<'Giải đấu' | 'Giao hữu' | 'Test Combo'>('Giao hữu');
-  const [opponentName, setOpponentName] = useState('');
-  const [matchNotes, setMatchNotes] = useState('');
-
-  const [draftRounds, setDraftRounds] = useState<MatchRound[]>([]);
-  const [myComboId, setMyComboId] = useState<string>(combos[0]?.id ?? '');
-  const [oppBladeName, setOppBladeName] = useState<string>('Wizard Rod');
-  const [oppComboCustom, setOppComboCustom] = useState<string>('Wizard Rod 1-60 Hexa');
-  const [oppArchetype, setOppArchetype] = useState<BeyArchetype>('Stamina');
-  const [roundWinner, setRoundWinner] = useState<'me' | 'opponent'>('me');
+  const [showLogger, setShowLogger] = useState(initialOpenLogger || !!draft?.rounds.length);
+  const defaults: MatchDraft = {
+    format: 'FirstTo4', stadium: 'Takara Tomy Xtreme', tag: 'Giao hữu',
+    opponentName: '', matchNotes: '', rounds: [], myComboId: combos[0]?.id ?? '',
+    oppBladeName: 'Wizard Rod', oppComboCustom: 'Wizard Rod 1-60 Hexa',
+    oppArchetype: 'Stamina', roundWinner: 'me',
+  };
+  const { format, stadium, tag, opponentName, matchNotes, rounds: draftRounds, myComboId,
+    oppBladeName, oppComboCustom, oppArchetype, roundWinner } = draft ?? defaults;
+  const updateDraft = (changes: Partial<MatchDraft>) =>
+    onDraft((previous) => ({ ...(previous ?? defaults), ...changes }));
+  const setDraftRounds = (update: (rounds: MatchRound[]) => MatchRound[]) =>
+    onDraft((previous) => {
+      const current = previous ?? defaults;
+      return { ...current, rounds: update(current.rounds) };
+    });
 
   const [searchQuery, setSearchQuery] = useState('');
   const [tagFilter, setTagFilter] = useState<string>('ALL');
@@ -115,12 +123,10 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
   };
 
   const handleSelectOpponentBlade = (bladeName: string) => {
-    setOppBladeName(bladeName);
     const matched = blades.find((b) => b.name === bladeName);
-    if (matched) {
-      setOppArchetype(matched.archetype);
-      setOppComboCustom(bladeName);
-    }
+    updateDraft(matched
+      ? { oppBladeName: bladeName, oppArchetype: matched.archetype, oppComboCustom: bladeName }
+      : { oppBladeName: bladeName });
   };
 
   const handleSaveMatch = () => {
@@ -147,9 +153,6 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
     };
 
     onAddMatch(record);
-    setDraftRounds([]);
-    setOpponentName('');
-    setMatchNotes('');
   };
 
   const filteredMatches = useMemo(() => {
@@ -273,7 +276,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 )}
                 <select
                   value={activeCombo?.id ?? ''}
-                  onChange={(e) => setMyComboId(e.target.value)}
+                  onChange={(e) => updateDraft({ myComboId: e.target.value })}
                   className={inputClass}
                 >
                   {combos.map((c) => (
@@ -310,13 +313,13 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 <input
                   type="text"
                   value={oppComboCustom}
-                  onChange={(e) => setOppComboCustom(e.target.value)}
+                  onChange={(e) => updateDraft({ oppComboCustom: e.target.value })}
                   placeholder="Chi tiết combo đối thủ..."
                   className={inputClass}
                 />
                 <select
                   value={oppArchetype}
-                  onChange={(e) => setOppArchetype(e.target.value as BeyArchetype)}
+                  onChange={(e) => updateDraft({ oppArchetype: e.target.value as BeyArchetype })}
                   className="rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-2 text-xs text-slate-800 dark:text-slate-200"
                 >
                   <option value="Attack">Attack</option>
@@ -359,7 +362,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 <button
                   type="button"
                   aria-pressed={roundWinner === 'me'}
-                  onClick={() => setRoundWinner('me')}
+                  onClick={() => updateDraft({ roundWinner: 'me' })}
                   className={`min-h-[44px] rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
                     roundWinner === 'me'
                       ? 'bg-emerald-600 border-emerald-600 text-white'
@@ -371,7 +374,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 <button
                   type="button"
                   aria-pressed={roundWinner === 'opponent'}
-                  onClick={() => setRoundWinner('opponent')}
+                  onClick={() => updateDraft({ roundWinner: 'opponent' })}
                   className={`min-h-[44px] rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
                     roundWinner === 'opponent'
                       ? 'bg-rose-600 border-rose-600 text-white'
@@ -476,7 +479,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 <select
                   disabled={draftRounds.length > 0}
                   value={format}
-                  onChange={(e) => setFormat(e.target.value as MatchFormat)}
+                  onChange={(e) => updateDraft({ format: e.target.value as MatchFormat })}
                   className={inputClass}
                 >
                   {FORMATS.map((f) => (
@@ -492,7 +495,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 </label>
                 <select
                   value={stadium}
-                  onChange={(e) => setStadium(e.target.value as StadiumType)}
+                  onChange={(e) => updateDraft({ stadium: e.target.value as StadiumType })}
                   className={inputClass}
                 >
                   {Object.entries(STADIUM_LABELS).map(([value, label]) => (
@@ -509,7 +512,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 <select
                   value={tag}
                   onChange={(e) =>
-                    setTag(e.target.value as 'Giải đấu' | 'Giao hữu' | 'Test Combo')
+                    updateDraft({ tag: e.target.value as 'Giải đấu' | 'Giao hữu' | 'Test Combo' })
                   }
                   className={inputClass}
                 >
@@ -525,7 +528,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 <input
                   type="text"
                   value={opponentName}
-                  onChange={(e) => setOpponentName(e.target.value)}
+                  onChange={(e) => updateDraft({ opponentName: e.target.value })}
                   placeholder="Tên người chơi..."
                   className={inputClass}
                 />
@@ -538,7 +541,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
             <input
               type="text"
               value={matchNotes}
-              onChange={(e) => setMatchNotes(e.target.value)}
+              onChange={(e) => updateDraft({ matchNotes: e.target.value })}
               placeholder="Ghi chú góc phóng / rút kinh nghiệm..."
               className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
             />
@@ -615,174 +618,6 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
           </div>
         )}
       </div>
-    </div>
-  );
-};
-
-const MatchCard: React.FC<{
-  match: MatchRecord;
-  blades: BladePart[];
-  onEdit: (match: MatchRecord) => void;
-  onDelete: () => void;
-}> = ({ match, blades, onEdit, onDelete }) => {
-  const [expanded, setExpanded] = useState(true);
-  const [selectedRounds, setSelectedRounds] = useState<string[]>([]);
-  const [opponentCombo, setOpponentCombo] = useState('');
-  const [bladeId, setBladeId] = useState('');
-  const opponentBlade = blades.find((b) => b.id === bladeId);
-  const isWin = match.winner === 'me';
-  const isLoss = match.winner === 'opponent';
-
-  return (
-    <div className="panel space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span
-            className={`px-2 py-0.5 rounded-md text-xs font-bold tabular-nums ${
-              isWin
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                : isLoss
-                  ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                  : 'bg-slate-200 dark:bg-[#232834] text-slate-700 dark:text-slate-300'
-            }`}
-          >
-            {isWin ? 'Thắng' : isLoss ? 'Thua' : 'Hòa'} {match.myScore}–{match.opponentScore}
-          </span>
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-            {match.tag}
-          </span>
-          <span className="text-xs text-slate-400">·</span>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            {stadiumLabel(match.stadium)}
-          </span>
-          {match.opponentName && (
-            <>
-              <span className="text-xs text-slate-400">·</span>
-              <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                vs {match.opponentName}
-              </span>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 text-xs text-slate-400">
-          <span>{new Date(match.date).toLocaleDateString('vi-VN')}</span>
-          <button
-            type="button"
-            onClick={() => setExpanded((v) => !v)}
-            className="p-1 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-            title="Thu gọn/Mở rộng"
-          >
-            {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            className="p-1 hover:text-rose-500 cursor-pointer"
-            title="Xóa trận đấu"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {expanded && (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {match.rounds.map((r, idx) => (
-              <div
-                key={r.id}
-                className="panel-inset flex items-center justify-between gap-2 px-3 py-2 text-xs"
-              >
-                <div className="truncate">
-                  <span className="text-slate-400 tabular-nums mr-1.5">R{idx + 1}</span>
-                  <span className="font-semibold text-slate-900 dark:text-white">
-                    {r.myComboName}
-                  </span>
-                  <span className="text-slate-400 mx-1">vs</span>
-                  <span className="text-slate-600 dark:text-slate-300">
-                    {r.opponentComboName || 'Chưa rõ'}
-                  </span>
-                </div>
-                <FinishBadge finish={r.finishType} winner={r.winner} />
-              </div>
-            ))}
-          </div>
-          <details className="text-xs text-slate-600 dark:text-slate-300">
-            <summary className="font-medium hover:text-[#F0D68C]">
-              Sửa / Bổ sung combo đối thủ
-            </summary>
-            <div className="controls mt-3">
-              {match.rounds.map((r, i) => (
-                <label key={r.id} className="inline-flex items-center gap-1 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={selectedRounds.includes(r.id)}
-                    onChange={(e) =>
-                      setSelectedRounds(
-                        e.target.checked
-                          ? [...selectedRounds, r.id]
-                          : selectedRounds.filter((id) => id !== r.id),
-                      )
-                    }
-                    className="accent-[#D6B25E]"
-                  />
-                  Ván {i + 1}
-                </label>
-              ))}
-            </div>
-            <div className="controls mt-3">
-              <label>
-                Blade đối thủ
-                <select value={bladeId} onChange={(e) => setBladeId(e.target.value)}>
-                  <option value="">Chọn Blade</option>
-                  {blades.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Combo đối thủ
-                <input
-                  value={opponentCombo}
-                  placeholder="Tên combo (tùy chọn)"
-                  onChange={(e) => setOpponentCombo(e.target.value)}
-                />
-              </label>
-              <button
-                type="button"
-                disabled={!opponentBlade || !selectedRounds.length}
-                onClick={() => {
-                  if (!opponentBlade) return;
-                  onEdit({
-                    ...match,
-                    rounds: match.rounds.map((r) =>
-                      selectedRounds.includes(r.id)
-                        ? {
-                            ...r,
-                            opponentBladeName: opponentBlade.name,
-                            opponentArchetype: opponentBlade.archetype,
-                            opponentComboName: opponentCombo.trim() || opponentBlade.name,
-                          }
-                        : r,
-                    ),
-                  });
-                  setSelectedRounds([]);
-                }}
-              >
-                Lưu cho ván đã chọn
-              </button>
-            </div>
-          </details>
-          {match.notes && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
-              Ghi chú: {match.notes}
-            </p>
-          )}
-        </>
-      )}
     </div>
   );
 };

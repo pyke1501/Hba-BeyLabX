@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { RotateCcw, Save, X } from 'lucide-react';
 import { STADIUM_LABELS, stadiumLabel } from '../data/stadiums';
-import { FINISH_POINTS, hasPartOverlap, scoreRounds, scoreTarget } from '../engine/benchmark';
+import { FINISH_POINTS, scoreRounds, scoreTarget } from '../engine/benchmark';
 import {
   BeyCombo,
   Deck3on3,
@@ -22,19 +22,17 @@ interface Props {
   draft?: FieldDraft;
   decks: Deck3on3[];
   combos: BeyCombo[];
+  validateMembers: (members: BeyCombo[]) => boolean;
   onDraft: (draft?: FieldDraft) => void;
   onFinish: (record: MatchRecord) => void;
 }
 
-export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) {
+export function FieldLogger({ draft, decks, combos, validateMembers, onDraft, onFinish }: Props) {
   const choices = decks.flatMap((deck) => {
     const members = deck.comboIds
       .map((id) => combos.find((c) => c.id === id))
       .filter((c): c is BeyCombo => !!c);
-    return members.length === 3 &&
-      !members.some((c, i) => members.slice(i + 1).some((o) => hasPartOverlap(c, o)))
-      ? [{ deck, members }]
-      : [];
+    return validateMembers(members) ? [{ deck, members }] : [];
   });
 
   const [deckId, setDeckId] = useState('');

@@ -14,7 +14,7 @@ import {
   loadAppState,
   saveAppState,
 } from './db/storage';
-import { enoughModules, inspectAssembly } from './engine/assembly';
+import { enoughModules, inspectAssembly, validateDeck } from './engine/assembly';
 import {
   computeComboBenchmarks,
   computePartBenchmarks,
@@ -121,7 +121,10 @@ export const App: React.FC = () => {
       state.combos.map((c) => [c.id, inspectAssembly(c, parts, state.inventory)]),
     );
     const candidates = benchmarks.filter(
-      (b) => available.has(b.comboId) && (!ownedOnly || available.get(b.comboId)?.available),
+      (b) => {
+        const assembly = available.get(b.comboId);
+        return assembly?.valid && (!ownedOnly || assembly.available);
+      },
     );
     return recommendBest3on3Deck(
       candidates,
@@ -152,6 +155,7 @@ export const App: React.FC = () => {
   const handleAddMatch = (match: MatchRecord) => {
     updateState((prev) => ({
       ...prev,
+      matchDraft: undefined,
       matches: [match, ...prev.matches],
     }));
     showToast(`Đã lưu trận đấu (${match.myScore} – ${match.opponentScore}).`);
@@ -166,7 +170,8 @@ export const App: React.FC = () => {
   };
 
   const handleSaveMetaCombo = (metaCombo: MetaComboEntry) => {
-    const { blade, ratchet, bit, weight } = inspectAssembly(metaCombo, parts, state.inventory);
+    const { blade, ratchet, bit, weight, valid } = inspectAssembly(metaCombo, parts, state.inventory);
+    if (!valid) return;
     const newCombo: BeyCombo = {
       id: `combo-${Date.now()}`,
       name: metaCombo.name,
@@ -391,6 +396,7 @@ export const App: React.FC = () => {
           <div className="space-y-5">
             <FieldLogger
               draft={state.fieldDraft}
+              validateMembers={(members) => validateDeck(members, parts, state.inventory).valid}
               decks={state.decks}
               combos={state.combos}
               onDraft={(fieldDraft) => updateState((prev) => ({ ...prev, fieldDraft }))}
@@ -403,6 +409,8 @@ export const App: React.FC = () => {
               }
             />
             <MatchTrackerView
+              draft={state.matchDraft}
+              onDraft={(update) => updateState((prev) => ({ ...prev, matchDraft: update(prev.matchDraft) }))}
               onEditMatch={(record) =>
                 updateState((prev) => ({
                   ...prev,

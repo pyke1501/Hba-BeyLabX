@@ -11,6 +11,7 @@
 - **Ghi trận sân đấu & Lịch sử (`FieldLogger` & `MatchTrackerView`)**
   - Giao diện chấm điểm 2 bên trực quan cho sân đấu (`Xtreme +3`, `Burst +2`, `Over +2`, `Spin +1`, `Hòa 0`), hoàn tác ván vừa ghi và tự động lưu trận nháp (`fieldDraft`) nếu lỡ đóng trang.
   - Hỗ trợ thể thức `FirstTo4`, `FirstTo7`, `Deck3on3`, `Sparring` cùng nút chọn nhanh đối thủ Meta và bộ lọc lịch sử.
+  - Cả form ghi trận thường và ghi nhanh theo deck đều lưu nháp khi đổi tab hoặc tải lại. Nháp có trong bản sao lưu JSON.
 - **Xưởng Build Combo & Deck 3on3 (`BuilderView`)**
   - Hỗ trợ chọn rõ cấu hình:
     - **BX / UX (3 món)**: `Blade + Ratchet + Bit` (hỗ trợ cả Blade tích hợp Ratchet như `Bullet Griffon` và Fusion Ratchet tích hợp Bit như `Operate`).
@@ -18,6 +19,7 @@
     - **CX Expand (6 món)**: `Lock Chip + Metal Blade + Over Blade + Assist Blade + Ratchet + Bit`, tách riêng ô chọn **Over Blade** và **Assist Blade**.
   - Đổi cấu hình giữ nguyên các part còn tương thích, tự xóa part không hợp lệ (`Over Blade` khi rời `Metal Blade`), báo lỗi trực tiếp tại ô thiếu/sai, đánh dấu combo cũ thiếu Over Blade là `Chưa xác định`, và vẫn cho lưu cấu hình hợp lệ khi thiếu số đo cân nặng cộng đồng (`Chưa đầy đủ`).
   - Kiểm tra tự động luật giải đấu **Deck 3on3** (0 trùng Blade / Ratchet / Bit).
+  - Combo thiếu part hoặc không tương thích không thể vào deck mới. Kiểm tra tồn kho là tùy chọn riêng khi đề xuất deck.
 - **Meta Beyblade X mới nhất (`MetaView`)**
   - Snapshot Meta BX / UX / CX / CX Expand mới nhất (`2026.12.2`) kèm 3on3 Blueprint Deck và trạng thái đủ linh kiện theo Kho.
   - Thẻ gọn hiển thị nhãn `CX` / `CX Expand`, ghi chú ảnh đại diện (`Ảnh: Main Blade` / `Ảnh: Metal Blade`) và phần mở rộng `Xem đủ linh kiện`.
@@ -50,6 +52,8 @@ npm run build # Kiểm tra TypeScript (tsc -b) và build production vào dist/
 npm run preview
 ```
 
+Bản production chuẩn bị trang, ảnh catalogue, font và Meta tích hợp để mở lại khi mất mạng. Hãy mở ứng dụng khi có mạng và để trình duyệt tải xong tài nguyên trước khi dùng tại sân. Service worker chạy trên HTTPS hoặc localhost. Feed Meta bên ngoài cần kết nối mạng.
+
 ## Deploy trên Cloudflare Workers
 
 Dùng Node.js 24, chạy `npm ci`, `npm test` và `npm run build`. Worker `hba-beylabx` xử lý mọi yêu cầu qua `worker.js`. HTTP chuyển sang HTTPS bằng mã 308 và giữ nguyên đường dẫn, query và phương thức. Với HTTPS, Worker phục vụ `dist/` qua binding `ASSETS`, áp dụng CSP, HSTS và các header từ `public/_headers`. [Cloudflare Static Assets](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) · [Cloudflare Static Assets Headers](https://developers.cloudflare.com/workers/static-assets/headers/)
@@ -79,6 +83,8 @@ Nếu chỉ cần gắn tên miền riêng cho BeyLab X, mở Worker **hba-beyla
   - `benchmark.ts` — Bộ máy tính toán Wilson score, thống kê matchup và gợi ý Deck 3on3.
   - `comparison.ts` — So sánh biến thể A/B theo đối thủ chung từng ván.
 - `src/components/` — Các màn hình & component dùng chung (`DashboardView`, `ComparisonView`, `FieldLogger`, `MatchTrackerView`, `MetaView`, `BuilderView`, `InventoryDataView`, `ComboAssemblyBreakdown`, `PartImage`, `Badges`).
+- `src/components/MatchCard.tsx` — Hiển thị và chỉnh thông tin đối thủ trong lịch sử trận.
+- `scripts/build-offline.mjs` và `scripts/offline-worker.js` — Sinh service worker và danh sách tài nguyên theo từng bản build.
 - `tests/partImages.test.ts` — Kiểm tra 100% ID catalogue có ảnh cục bộ hợp lệ.
 - `AGENTS.md` — Tài liệu kiến trúc, luồng end-to-end, quy ước code và quy trình bắt buộc cập nhật doc sau mỗi lần nâng cấp.
 

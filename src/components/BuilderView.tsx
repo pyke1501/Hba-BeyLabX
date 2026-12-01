@@ -18,8 +18,7 @@ import {
   matchesPart,
   searchPart,
 } from '../data/parts';
-import { describeComboAssembly } from '../engine/assembly';
-import { hasPartOverlap } from '../engine/benchmark';
+import { describeComboAssembly, validateDeck } from '../engine/assembly';
 import {
   BeyCombo,
   BitPart,
@@ -382,24 +381,11 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const deckValidation = useMemo(() => {
-    const c1 = combos.find((c) => c.id === slot1);
-    const c2 = combos.find((c) => c.id === slot2);
-    const c3 = combos.find((c) => c.id === slot3);
-    if (!c1 || !c2 || !c3) {
-      return { valid: false, reason: 'Vui lòng chọn đủ 3 combo.' };
-    }
-    if (c1.id === c2.id || c1.id === c3.id || c2.id === c3.id) {
-      return { valid: false, reason: 'Không được chọn trùng cùng 1 combo.' };
-    }
-    if (hasPartOverlap(c1, c2) || hasPartOverlap(c1, c3) || hasPartOverlap(c2, c3)) {
-      return {
-        valid: false,
-        reason: 'Vi phạm luật 3on3: có Blade, Ratchet hoặc Bit bị trùng.',
-      };
-    }
-    return { valid: true, reason: 'Hợp lệ chuẩn giải đấu 3on3 (0 part trùng).' };
-  }, [combos, slot1, slot2, slot3]);
+  const deckValidation = useMemo(() => validateDeck(
+    [slot1, slot2, slot3].map((id) => combos.find((combo) => combo.id === id)),
+    { blades, ratchets, bits },
+    inventory,
+  ), [combos, slot1, slot2, slot3, blades, ratchets, bits, inventory]);
 
   const handleSaveDeck = () => {
     if (!deckValidation.valid) return;

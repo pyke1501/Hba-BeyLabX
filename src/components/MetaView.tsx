@@ -65,12 +65,23 @@ export const MetaView: React.FC<MetaViewProps> = ({
       const existingByName = new Map(
         metaSnapshot.combos.map((c) => [c.name.toLowerCase(), c]),
       );
+      const nameById = new Map(metaSnapshot.combos.map((c) => [c.id, c.name.toLowerCase()]));
       for (const item of incoming.combos) {
-        existingByName.set(item.name.toLowerCase(), item);
+        const name = item.name.toLowerCase();
+        const oldName = nameById.get(item.id);
+        if (oldName !== undefined) existingByName.delete(oldName);
+        const replaced = existingByName.get(name);
+        if (replaced) nameById.delete(replaced.id);
+        existingByName.set(name, item);
+        nameById.set(item.id, name);
       }
+      const combos = [...existingByName.values()];
+      const ids = new Set(combos.map((combo) => combo.id));
+      const decks = new Map([...metaSnapshot.decks, ...incoming.decks].map((deck) => [deck.id, deck]));
       const merged: MetaSnapshot = {
         ...incoming,
-        combos: Array.from(existingByName.values()),
+        combos,
+        decks: [...decks.values()].filter((deck) => deck.comboIds.every((id) => ids.has(id))),
       };
       onUpdateMetaSnapshot(merged, feedUrl);
       return merged.combos.length;
@@ -536,12 +547,12 @@ export const MetaView: React.FC<MetaViewProps> = ({
 
                   <button
                     type="button"
-                    disabled={isSaved}
+                    disabled={isSaved || !stock.valid}
                     onClick={() => onSaveMetaCombo(combo)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition ${
                       isSaved
                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 cursor-default'
-                        : 'bg-[#D6B25E] hover:bg-[#F0D68C] text-[#0C0C0C] cursor-pointer'
+                      : 'bg-[#D6B25E] enabled:hover:bg-[#F0D68C] text-[#0C0C0C] enabled:cursor-pointer disabled:opacity-50'
                     }`}
                   >
                     {isSaved ? (
