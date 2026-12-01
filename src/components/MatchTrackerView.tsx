@@ -172,17 +172,17 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
   }, [matches, searchQuery, tagFilter]);
 
   const inputClass =
-    'w-full rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500';
+    'w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500';
 
   return (
     <div className="space-y-5">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display text-2xl text-[#1D1B17] dark:text-[#ECE8DE]">
             Ghi trận & Lịch sử đấu
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="font-editorial italic text-sm text-[#5D5A53] dark:text-[#9F998C]">
             Xtreme +3 · Burst +2 · Over +2 · Spin +1 · Hòa 0
           </p>
         </div>
@@ -218,24 +218,24 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
             </div>
 
             <div className="grid grid-cols-3 items-center text-center gap-2">
-              <div className="rounded-lg bg-white dark:bg-[#171a21] border border-slate-200 dark:border-[#2a303d] py-3 px-2">
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+              <div className="rounded bg-[#FAF7F0] dark:bg-[#151515] border border-[#D5CCB9] dark:border-[#2A2721] py-3 px-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                   Bạn
                 </div>
-                <div className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums mt-0.5">
+                <div className="font-display text-4xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums mt-0.5">
                   {draftScores.me}
                 </div>
               </div>
 
               <div className="flex flex-col items-center justify-center gap-1">
-                <span className="text-xs font-bold text-slate-400">VS</span>
+                <span className="text-xs font-bold text-[#8B867B]">VS</span>
                 <span
-                  className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                  className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${
                     finished
                       ? draftScores.me > draftScores.opp
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                      : 'bg-[#1d6ff2]/15 text-[#1d6ff2] dark:text-[#4d97ff]'
+                        ? 'bg-emerald-500/15 text-emerald-700 border-emerald-500/35 dark:text-emerald-300'
+                        : 'bg-rose-500/15 text-rose-700 border-rose-500/35 dark:text-rose-300'
+                      : 'bg-[#D6B25E]/20 text-[#8A6A22] border-[#D6B25E]/50 dark:text-[#F0D68C]'
                   }`}
                 >
                   {finished
@@ -246,7 +246,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 </span>
               </div>
 
-              <div className="rounded-lg bg-white dark:bg-[#171a21] border border-slate-200 dark:border-[#2a303d] py-3 px-2">
+              <div className="rounded bg-[#FAF7F0] dark:bg-[#151515] border border-[#D5CCB9] dark:border-[#2A2721] py-3 px-2">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-rose-600 dark:text-rose-400 truncate">
                   {opponentName.trim() || 'Đối thủ'}
                 </div>
@@ -317,7 +317,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 <select
                   value={oppArchetype}
                   onChange={(e) => setOppArchetype(e.target.value as BeyArchetype)}
-                  className="rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] px-2 text-xs text-slate-800 dark:text-slate-200"
+                  className="rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-2 text-xs text-slate-800 dark:text-slate-200"
                 >
                   <option value="Attack">Attack</option>
                   <option value="Stamina">Stamina</option>
@@ -340,8 +340,8 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 onClick={() => handleSelectOpponentBlade(name)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium border transition cursor-pointer ${
                   oppBladeName === name
-                    ? 'bg-[#1d6ff2] text-white border-[#1d6ff2]'
-                    : 'bg-white dark:bg-[#14171d] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#2a303d] hover:border-[#2f81ff]'
+                    ? 'bg-[#D6B25E] text-[#0C0C0C] border-[#D6B25E]'
+                    : 'bg-white dark:bg-[#151515] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[#2A2721] hover:border-[#F0D68C]'
                 }`}
               >
                 {name}
@@ -350,7 +350,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
           </div>
 
           {/* 3. Separated Winner Selection & Finish Buttons */}
-          <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-[#2a303d]">
+          <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-[#2A2721]">
             <div className="space-y-1.5">
               <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Bước 1 · Chọn bên thắng ván {draftRounds.length + 1}
@@ -363,7 +363,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                   className={`min-h-[44px] rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
                     roundWinner === 'me'
                       ? 'bg-emerald-600 border-emerald-600 text-white'
-                      : 'bg-white dark:bg-[#14171d] border-slate-200 dark:border-[#2a303d] text-slate-700 dark:text-slate-300'
+                      : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   <Check className="w-4 h-4" /> Tôi thắng
@@ -375,7 +375,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                   className={`min-h-[44px] rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer ${
                     roundWinner === 'opponent'
                       ? 'bg-rose-600 border-rose-600 text-white'
-                      : 'bg-white dark:bg-[#14171d] border-slate-200 dark:border-[#2a303d] text-slate-700 dark:text-slate-300'
+                      : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   <X className="w-4 h-4" /> Đối thủ thắng
@@ -413,12 +413,12 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                     key={btn.type}
                     type="button"
                     onClick={() => handleQuickAddRound(btn.type)}
-                    className="min-h-[48px] rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#14171d] hover:border-[#2f81ff] disabled:opacity-45 disabled:cursor-not-allowed px-3 py-2 flex flex-col items-center justify-center transition cursor-pointer"
+                    className="min-h-[48px] rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#151515] hover:border-[#F0D68C] disabled:opacity-45 disabled:cursor-not-allowed px-3 py-2 flex flex-col items-center justify-center transition cursor-pointer"
                   >
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
                       {btn.label}
                     </span>
-                    <span className="text-[11px] font-semibold text-[#1d6ff2] dark:text-[#4d97ff] tabular-nums">
+                    <span className="text-[11px] font-semibold text-[#8A6A22] dark:text-[#D6B25E] tabular-nums">
                       {btn.pts}
                     </span>
                   </button>
@@ -429,7 +429,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
 
           {/* Recorded Draft Rounds + Undo */}
           {draftRounds.length > 0 && (
-            <div className="divide-y divide-slate-200 dark:divide-[#2a303d] rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-50 dark:bg-[#12151b]">
+            <div className="divide-y divide-slate-200 dark:divide-[#2A2721] rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-50 dark:bg-[#0E0E0E]">
               {draftRounds.map((r, i) => (
                 <div
                   key={r.id}
@@ -464,7 +464,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
           )}
 
           {/* Match Metadata (Format, Stadium, Tag, Opponent Name) */}
-          <details className="rounded-lg border border-slate-200 dark:border-[#2a303d] p-3">
+          <details className="rounded-lg border border-slate-200 dark:border-[#2A2721] p-3">
             <summary className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               Cài đặt trận đấu (Thể thức, Sân, Tag, Tên đối thủ)
             </summary>
@@ -534,13 +534,13 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
           </details>
 
           {/* 4. Action Bar: Notes, Undo, Save */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-200 dark:border-[#2a303d]">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-200 dark:border-[#2A2721]">
             <input
               type="text"
               value={matchNotes}
               onChange={(e) => setMatchNotes(e.target.value)}
               placeholder="Ghi chú góc phóng / rút kinh nghiệm..."
-              className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+              className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
             />
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -577,10 +577,10 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm theo tên combo, đối thủ, ghi chú..."
-            className="w-full rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#171a21] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+            className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#151515] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
           />
         </div>
-        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#171a21] p-0.5">
+        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#151515] p-0.5">
           {['ALL', 'Giải đấu', 'Giao hữu', 'Test Combo'].map((t) => (
             <button
               key={t}
@@ -588,7 +588,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
               onClick={() => setTagFilter(t)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                 tagFilter === t
-                  ? 'bg-[#1d6ff2] text-white'
+                  ? 'bg-[#D6B25E] text-[#0C0C0C]'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -709,7 +709,7 @@ const MatchCard: React.FC<{
             ))}
           </div>
           <details className="text-xs text-slate-600 dark:text-slate-300">
-            <summary className="font-medium hover:text-[#2f81ff]">
+            <summary className="font-medium hover:text-[#F0D68C]">
               Sửa / Bổ sung combo đối thủ
             </summary>
             <div className="controls mt-3">
@@ -725,7 +725,7 @@ const MatchCard: React.FC<{
                           : selectedRounds.filter((id) => id !== r.id),
                       )
                     }
-                    className="accent-[#1d6ff2]"
+                    className="accent-[#D6B25E]"
                   />
                   Ván {i + 1}
                 </label>

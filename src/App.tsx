@@ -301,23 +301,29 @@ export const App: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen pb-24 md:pb-10">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-[#2a303d] bg-white/95 dark:bg-[#14171d]/95 backdrop-blur-sm">
+    <div className="relative min-h-screen pb-24 md:pb-10">
+      <div aria-hidden="true" className="trong-dong-backdrop" />
+
+      {/* Top Header (Lookbook Dark Masthead) */}
+      <header className="sticky top-0 z-30 border-b border-[#262626] bg-[#0C0C0C]/95 backdrop-blur-sm text-[#ECE8DE]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => navigateTo('dashboard')}
             className="flex items-center gap-2.5 text-left cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#1d6ff2] text-white font-extrabold text-sm flex items-center justify-center tracking-tight">
-              BX
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-bold text-slate-900 dark:text-white text-[15px] tracking-tight">
-                BeyLab X
+            <img
+              src={import.meta.env.BASE_URL + 'hba-logo.png'}
+              alt="Logo HBA BeyLab X"
+              width={36}
+              height={36}
+              className="w-9 h-9 rounded border border-[#D6B25E]/45 bg-[#0C0C0C] object-contain shrink-0"
+            />
+            <div className="flex items-baseline gap-2.5">
+              <span className="font-display text-[#D6B25E] text-base tracking-wide">
+                HBA BeyLab X
               </span>
-              <span className="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="hidden sm:inline text-[11px] uppercase tracking-[0.18em] text-[#8B867B] tabular-nums">
                 Meta {state.metaSnapshot.version}
               </span>
             </div>
@@ -333,10 +339,10 @@ export const App: React.FC = () => {
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => navigateTo(item.id)}
-                  className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded text-[13px] font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                     active
-                      ? 'bg-[#1d6ff2] text-white'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-[#1f242e]'
+                      ? 'bg-[#D6B25E] text-[#0C0C0C]'
+                      : 'text-[#A9A295] hover:text-[#F0D68C] hover:bg-[#151515]'
                   }`}
                 >
                   {item.icon}
@@ -350,8 +356,8 @@ export const App: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsDark((d) => !d)}
-            className="p-2 rounded-lg border border-slate-200 dark:border-[#2a303d] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1f242e] transition cursor-pointer"
-            title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Graphite Tối'}
+            className="p-2 rounded border border-[#2B2822] text-[#A9A295] hover:text-[#F0D68C] hover:border-[#D6B25E]/60 hover:bg-[#151515] transition cursor-pointer"
+            title={isDark ? 'Chuyển sang nền Kem Giấy Sáng' : 'Chuyển sang nền Đen Than Tối'}
             aria-label="Đổi giao diện Sáng/Tối"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -360,7 +366,7 @@ export const App: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-5">
         {activeTab === 'dashboard' && (
           <>
             <DashboardView
@@ -479,7 +485,7 @@ export const App: React.FC = () => {
       {/* Mobile Bottom Nav */}
       <nav
         aria-label="Điều hướng di động"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-[#2a303d] bg-white/95 dark:bg-[#14171d]/95 backdrop-blur-md grid grid-cols-5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#262626] bg-[#0C0C0C]/95 backdrop-blur-md grid grid-cols-5"
       >
         {navItems.map((item) => {
           const active = activeTab === item.id;
@@ -491,8 +497,8 @@ export const App: React.FC = () => {
               onClick={() => navigateTo(item.id)}
               className={`min-h-[58px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold cursor-pointer transition ${
                 active
-                  ? 'text-[#1d6ff2] dark:text-[#4d97ff]'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'text-[#D6B25E]'
+                  : 'text-[#8B867B] hover:text-[#F0D68C]'
               }`}
             >
               {item.icon}
@@ -506,7 +512,7 @@ export const App: React.FC = () => {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-20 md:bottom-6 right-4 z-40 rounded-lg border border-[#2a303d] bg-[#171a21] text-white px-4 py-2.5 shadow-xl text-xs font-medium"
+          className="fixed bottom-20 md:bottom-6 right-4 z-40 rounded border border-[#D6B25E]/60 bg-[#151515] text-[#ECE8DE] px-4 py-2.5 shadow-xl text-xs font-medium"
         >
           {toast}
         </div>

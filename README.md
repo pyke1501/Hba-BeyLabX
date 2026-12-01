@@ -1,4 +1,4 @@
-# BeyLab X
+# HBA BeyLab X
 
 Ứng dụng web offline-first dành cho người chơi **Beyblade X**: quản lý kho linh kiện đầy đủ (`BX / UX / CX / CX Expand`), lắp ráp combo & deck 3on3, lưu lịch sử đấu thực chiến, tra cứu & đồng bộ Meta mới nhất và benchmark tự động để tìm ra combo có tỉ lệ thắng ổn định nhất.
 
@@ -29,7 +29,7 @@
 ## Công nghệ & Giao diện
 
 - **React 18** + **TypeScript 5.6** (`strict: true`) + **Vite 6**
-- **Tailwind CSS v4** với giao diện nền **Graphite Dark** mặc định + **Light Mode** tùy chọn, một màu nhấn xanh điện (`#1d6ff2` / `#2f81ff`), thanh điều hướng dưới 5 mục trên điện thoại (`390px`) và thanh điều hướng trên ở desktop.
+- **Tailwind CSS v4** với giao diện **HBA Lookbook 2026** (nền đen than `#0C0C0C` / `#151515`, vàng đồng `#D6B25E` / `#F0D68C` chữ đen trên nút vàng, kem giấy `#F2EEE5` / `#E7E1D4` cho bảng thông số & chi tiết, tùy chọn sáng/tối), font `Dela Gothic One` cục bộ (`public/fonts/DelaGothicOne.ttf`) + `Segoe UI` + `Cambria`/`Georgia`, thanh điều hướng dưới 5 mục trên điện thoại (`390px`) và thanh điều hướng trên ở desktop.
 - **Lucide React** + khung ảnh dùng chung [`PartImage`](src/components/PartImage.tsx) căn giữa giữ đúng tỉ lệ (`object-contain`).
 - **Vitest 2** (`benchmark.test.ts`, `storage.test.ts`, `upgrades.test.ts`, `partImages.test.ts`).
 

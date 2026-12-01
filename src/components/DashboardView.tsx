@@ -152,63 +152,86 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Compact Header + Primary Actions */}
-      <section className="panel space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Trung tâm thi đấu BeyLab X
+      {/* Lookbook Hero + Primary Actions */}
+      <section className="panel-gold lookbook-rings space-y-4">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.25fr_0.75fr] lg:items-center gap-5">
+          <div className="space-y-3">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#8A6A22] dark:text-[#D6B25E]">
+              Hồ sơ thi đấu Beyblade X
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl tracking-wide text-[#1D1B17] dark:text-[#ECE8DE]">
+              HBA BeyLab X: Tra cứu meta và so sánh tỉ lệ thắng thực tế 
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              Ghi điểm tại sân, lắp combo BX/UX/CX và theo dõi tỉ lệ thắng thực tế.
+            <p className="font-editorial italic text-sm sm:text-base text-[#5D5A53] dark:text-[#CFC9BB] max-w-xl">
+              Ghi điểm tại sân, lắp combo BX / UX / CX / CX Expand và kiểm chứng tỉ lệ thắng thực tế.
             </p>
+
+            {/* Two prominent actions immediately visible on mobile & desktop */}
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={onQuickLogMatch}
+                className="btn-primary w-full sm:w-auto"
+              >
+                <Swords className="w-4 h-4" />
+                Ghi trận
+              </button>
+              <button
+                type="button"
+                onClick={onOpenBuilder}
+                className="btn-secondary w-full sm:w-auto"
+              >
+                <Wrench className="w-4 h-4" />
+                Lắp combo
+              </button>
+            </div>
           </div>
 
-          {/* Two prominent actions: Ghi trận & Lắp combo */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={onQuickLogMatch}
-              className="btn-primary w-full sm:w-auto"
-            >
-              <Swords className="w-4 h-4" />
-              Ghi trận
-            </button>
-            <button
-              type="button"
-              onClick={onOpenBuilder}
-              className="btn-secondary w-full sm:w-auto"
-            >
-              <Wrench className="w-4 h-4" />
-              Lắp combo
-            </button>
-          </div>
+          {/* Featured Bey Spotlight (Desktop) */}
+          {(topComboRecord || combos[0]) && (
+            <div className="hidden lg:flex flex-col items-center justify-center text-center gap-2 py-2">
+              <PartImage
+                id={(topComboRecord ?? combos[0]).bladeId}
+                name={(topComboRecord ?? combos[0]).bladeName}
+                size="lg"
+                shape="circle"
+              />
+              <div className="text-xs font-semibold text-[#1D1B17] dark:text-[#F0D68C] truncate max-w-[240px]">
+                {(topComboRecord ?? combos[0]).name}
+              </div>
+              {topCombo && (
+                <div className="text-[11px] uppercase tracking-[0.16em] text-[#5D5A53] dark:text-[#9F998C] tabular-nums">
+                  Win {topCombo.rawWinRate.toFixed(1)}% · Tin cậy {topCombo.wilsonScore.toFixed(1)}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Clear Quick Access Links: Deck 3on3, Benchmark, Quản lý dữ liệu */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200 dark:border-[#2a303d]">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 pt-3 border-t border-[#D5CCB9] dark:border-[#2A2721]">
           <button
             type="button"
             onClick={onOpenDecks}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-50 dark:bg-[#1f242e] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2f81ff] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded border border-[#D5CCB9] dark:border-[#2A2721] bg-[#E7E1D4] dark:bg-[#1C1B18] px-3 py-1.5 text-xs font-medium text-[#1D1B17] dark:text-[#ECE8DE] hover:border-[#D6B25E] transition cursor-pointer"
           >
-            <Layers className="w-3.5 h-3.5 text-[#2f81ff]" />
+            <Layers className="w-3.5 h-3.5 text-[#8A6A22] dark:text-[#D6B25E]" />
             Deck 3on3 ({decks.length})
           </button>
           <button
             type="button"
             onClick={scrollToBenchmark}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-50 dark:bg-[#1f242e] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2f81ff] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded border border-[#D5CCB9] dark:border-[#2A2721] bg-[#E7E1D4] dark:bg-[#1C1B18] px-3 py-1.5 text-xs font-medium text-[#1D1B17] dark:text-[#ECE8DE] hover:border-[#D6B25E] transition cursor-pointer"
           >
-            <BarChart3 className="w-3.5 h-3.5 text-[#2f81ff]" />
+            <BarChart3 className="w-3.5 h-3.5 text-[#8A6A22] dark:text-[#D6B25E]" />
             Benchmark ({playedBenchmarks.length} combo)
           </button>
           <button
             type="button"
             onClick={onOpenData}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-50 dark:bg-[#1f242e] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2f81ff] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded border border-[#D5CCB9] dark:border-[#2A2721] bg-[#E7E1D4] dark:bg-[#1C1B18] px-3 py-1.5 text-xs font-medium text-[#1D1B17] dark:text-[#ECE8DE] hover:border-[#D6B25E] transition cursor-pointer"
           >
-            <Database className="w-3.5 h-3.5 text-[#2f81ff]" />
+            <Database className="w-3.5 h-3.5 text-[#8A6A22] dark:text-[#D6B25E]" />
             Quản lý dữ liệu
           </button>
         </div>
@@ -219,7 +242,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {latestMatch && (
             <section className="panel flex flex-col justify-between gap-3">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#2a303d]">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#2A2721]">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                   Trận gần nhất
                 </h2>
@@ -269,14 +292,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {latestDeck && (
             <section className="panel flex flex-col justify-between gap-3">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#2a303d]">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#2A2721]">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                   Deck 3on3 gần đây: {latestDeck.name}
                 </h2>
                 <button
                   type="button"
                   onClick={onOpenDecks}
-                  className="text-xs font-semibold text-[#1d6ff2] dark:text-[#4d97ff] hover:underline shrink-0 cursor-pointer"
+                  className="text-xs font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:underline shrink-0 cursor-pointer"
                 >
                   Xem Deck
                 </button>
@@ -324,44 +347,44 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {/* Summary Metrics Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#171a21] divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-[#2a303d]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-md border border-[#D5CCB9] dark:border-[#2A2721] bg-[#FAF7F0] dark:bg-[#151515] divide-y lg:divide-y-0 lg:divide-x divide-[#D5CCB9] dark:divide-[#2A2721]">
         <div className="p-4">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#5D5A53] dark:text-[#9F998C]">
             Tổng số trận
           </div>
           <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-            <span className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <span className="font-display text-3xl text-[#1D1B17] dark:text-[#ECE8DE]">
               {globalStats.totalMatches}
             </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-[#5D5A53] dark:text-[#9F998C]">
               ({globalStats.totalRounds} ván)
             </span>
           </div>
         </div>
 
         <div className="p-4">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#5D5A53] dark:text-[#9F998C]">
             Tỉ lệ thắng trận
           </div>
-          <div className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
+          <div className="mt-1 font-display text-3xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums">
             {globalStats.matchWinRate.toFixed(1)}%
           </div>
         </div>
 
         <div className="p-4">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#5D5A53] dark:text-[#9F998C]">
             Tỉ lệ thắng ván
           </div>
-          <div className="mt-1 text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <div className="mt-1 font-display text-3xl text-emerald-700 dark:text-emerald-400 tabular-nums">
             {globalStats.roundWinRate.toFixed(1)}%
           </div>
         </div>
 
         <div className="p-4">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#5D5A53] dark:text-[#9F998C]">
             Xtreme Finish (+3đ)
           </div>
-          <div className="mt-1 text-3xl font-extrabold tracking-tight text-[#1d6ff2] dark:text-[#4d97ff] tabular-nums">
+          <div className="mt-1 font-display text-3xl text-[#8A6A22] dark:text-[#D6B25E] tabular-nums">
             {globalStats.xtremeCount}
           </div>
         </div>
@@ -371,10 +394,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="panel p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#2a303d]">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D5CCB9] dark:border-[#2A2721]">
               <div className="flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-amber-500" />
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <Trophy className="w-4 h-4 text-[#D6B25E]" />
+                <h2 className="text-sm font-semibold text-[#1D1B17] dark:text-[#ECE8DE]">
                   Combo hiệu quả nhất
                 </h2>
               </div>
@@ -391,23 +414,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       size="md"
                     />
                     <div className="min-w-0">
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+                      <h3 className="text-base sm:text-lg font-bold text-[#1D1B17] dark:text-[#ECE8DE] truncate">
                         {topCombo.comboName}
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 mt-1">
                         <LineTag line={topCombo.line} />
                         <ArchetypeDot archetype={topCombo.archetype} />
-                        <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                        <span className="text-xs text-[#5D5A53] dark:text-[#9F998C] tabular-nums">
                           {topCombo.roundsWon}W–{topCombo.roundsLost}L ({topCombo.roundsPlayed} ván)
                         </span>
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0 tabular-nums">
-                    <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                    <div className="font-display text-2xl sm:text-3xl text-[#8A6A22] dark:text-[#D6B25E]">
                       {topCombo.rawWinRate.toFixed(1)}%
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-[#5D5A53] dark:text-[#9F998C]">
                       Tin cậy {topCombo.wilsonScore.toFixed(1)}
                     </div>
                   </div>
@@ -420,11 +443,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     { label: 'Over +2', val: topCombo.finishCounts.Over },
                     { label: 'Spin +1', val: topCombo.finishCounts.Spin },
                   ].map((item) => (
-                    <div key={item.label} className="panel-inset p-2.5 text-center">
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div key={item.label} className="paper-inset p-2.5 text-center">
+                      <div className="text-[10px] uppercase tracking-wider font-semibold text-[#5D5A53]">
                         {item.label}
                       </div>
-                      <div className="text-base font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
+                      <div className="font-display text-base text-[#1D1B17] tabular-nums mt-0.5">
                         {item.val}
                       </div>
                     </div>
@@ -433,7 +456,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
             ) : (
               <div className="py-10 text-center space-y-3">
-                <p className="text-sm text-slate-500 dark:text-slate-400">
+                <p className="text-sm text-[#5D5A53] dark:text-[#9F998C]">
                   Chưa có dữ liệu đấu cá nhân để xếp hạng combo.
                 </p>
                 <button type="button" onClick={onQuickLogMatch} className="btn-primary">
@@ -444,7 +467,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             )}
           </div>
 
-          <p className="mt-4 pt-3 border-t border-slate-200 dark:border-[#2a303d] text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-4 pt-3 border-t border-[#D5CCB9] dark:border-[#2A2721] text-xs text-[#5D5A53] dark:text-[#9F998C]">
             Xếp hạng theo Điểm Tin Cậy (Wilson 90% CI) để tránh lệch số liệu khi mẫu còn ít.
           </p>
         </div>
@@ -452,7 +475,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Recommended 3on3 Deck */}
         <div className="panel p-5 flex flex-col justify-between">
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#2a303d]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#2A2721]">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Đội hình 3on3 đề xuất
               </h2>
@@ -462,7 +485,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     type="checkbox"
                     checked={ownedOnly}
                     onChange={(e) => onOwnedOnly(e.target.checked)}
-                    className="accent-[#1d6ff2]"
+                    className="accent-[#D6B25E]"
                   />
                   Chỉ part tôi có
                 </label>
@@ -470,7 +493,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onSaveRecommendedDeck(recommendedDeck)}
-                    className="text-xs font-semibold text-[#1d6ff2] dark:text-[#4d97ff] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:underline cursor-pointer"
                   >
                     Lưu Deck
                   </button>
@@ -479,7 +502,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             {recommendedDeck ? (
-              <div className="mt-3 divide-y divide-slate-200 dark:divide-[#2a303d]">
+              <div className="mt-3 divide-y divide-slate-200 dark:divide-[#2A2721]">
                 {recommendedDeck.combos.map((c, idx) => {
                   const recCombo = comboById.get(c.comboId);
                   const info = recCombo
@@ -496,7 +519,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     >
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-5 h-5 rounded-full bg-[#1d6ff2]/15 text-[#1d6ff2] dark:text-[#4d97ff] text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                          <span className="w-5 h-5 rounded-full bg-[#D6B25E]/18 text-[#8A6A22] dark:text-[#F0D68C] text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
                             {idx + 1}
                           </span>
                           <div className="flex flex-col items-center gap-0.5 shrink-0">
@@ -551,7 +574,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {recommendedDeck && (
-            <p className="mt-3 pt-3 border-t border-slate-200 dark:border-[#2a303d] text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-3 pt-3 border-t border-slate-200 dark:border-[#2A2721] text-xs text-slate-500 dark:text-slate-400">
               {recommendedDeck.reason}
             </p>
           )}
@@ -566,7 +589,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               Bảng xếp hạng Benchmark
             </h2>
 
-            <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-100 dark:bg-[#101216] p-0.5">
+            <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-0.5">
               {(
                 [
                   { id: 'wilsonScore', label: 'Tin cậy' },
@@ -581,7 +604,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onClick={() => setSortBy(tab.id)}
                   className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
                     sortBy === tab.id
-                      ? 'bg-[#1d6ff2] text-white'
+                      ? 'bg-[#D6B25E] text-[#0C0C0C]'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -594,7 +617,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-[#2a303d] text-xs text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-slate-200 dark:border-[#2A2721] text-xs text-slate-500 dark:text-slate-400">
                   <th className="py-2 pr-3 font-medium">#</th>
                   <th className="py-2 px-2 font-medium">Combo</th>
                   <th className="py-2 px-2 font-medium text-right">W-L</th>
@@ -603,7 +626,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <th className="py-2 pl-2 font-medium text-right">Hiệu số</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-[#2a303d] text-sm">
+              <tbody className="divide-y divide-slate-200 dark:divide-[#2A2721] text-sm">
                 {sortedBenchmarks.map((b, index) => {
                   const isSelected = selectedCombo?.comboId === b.comboId;
                   return (
@@ -612,7 +635,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onClick={() => setSelectedComboId(b.comboId)}
                       className={`cursor-pointer transition ${
                         isSelected
-                          ? 'bg-[#1d6ff2]/10'
+                          ? 'bg-[#D6B25E]/12'
                           : 'hover:bg-slate-50 dark:hover:bg-[#1f242e]'
                       }`}
                     >
@@ -639,7 +662,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <td className="py-3 px-2 text-right font-bold text-slate-900 dark:text-white tabular-nums">
                         {b.rawWinRate.toFixed(1)}%
                       </td>
-                      <td className="py-3 px-2 text-right text-xs font-semibold text-[#1d6ff2] dark:text-[#4d97ff] tabular-nums">
+                      <td className="py-3 px-2 text-right text-xs font-semibold text-[#8A6A22] dark:text-[#D6B25E] tabular-nums">
                         {b.wilsonScore.toFixed(1)}
                       </td>
                       <td
@@ -667,7 +690,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Selected Combo Matchup Breakdown */}
         <div className="panel p-5">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white pb-3 border-b border-slate-200 dark:border-[#2a303d]">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white pb-3 border-b border-slate-200 dark:border-[#2A2721]">
             Chi tiết đối đầu (Matchup)
           </h2>
 
@@ -703,7 +726,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           </div>
                           <div className="h-1.5 rounded-full bg-slate-200 dark:bg-[#232834] overflow-hidden">
                             <div
-                              className="h-full bg-[#1d6ff2] rounded-full"
+                              className="h-full bg-[#D6B25E] rounded-full"
                               style={{ width: `${stat.played > 0 ? stat.winRate : 0}%` }}
                             />
                           </div>
@@ -719,7 +742,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   Theo Blade đối thủ
                 </div>
                 {selectedCombo.matchupsByOpponentBlade.length > 0 ? (
-                  <div className="divide-y divide-slate-200 dark:divide-[#2a303d] max-h-48 overflow-y-auto">
+                  <div className="divide-y divide-slate-200 dark:divide-[#2A2721] max-h-48 overflow-y-auto">
                     {selectedCombo.matchupsByOpponentBlade.map((opp) => (
                       <div
                         key={opp.opponentBlade}
@@ -764,7 +787,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               Tìm linh kiện và cặp ghép đạt tỉ lệ thắng cao nhất
             </p>
           </div>
-          <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-100 dark:bg-[#101216] p-0.5">
+          <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-0.5">
             {(['Blade', 'Ratchet', 'Bit'] as const).map((t) => (
               <button
                 key={t}
@@ -772,7 +795,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 onClick={() => setPartFilter(t)}
                 className={`px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
                   partFilter === t
-                    ? 'bg-[#1d6ff2] text-white'
+                    ? 'bg-[#D6B25E] text-[#0C0C0C]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -807,7 +830,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                 </div>
                 {part.bestPairing && (
-                  <div className="pt-2 border-t border-slate-200 dark:border-[#2a303d] text-xs text-slate-600 dark:text-slate-300">
+                  <div className="pt-2 border-t border-slate-200 dark:border-[#2A2721] text-xs text-slate-600 dark:text-slate-300">
                     Hợp nhất: <span className="font-medium">{part.bestPairing}</span>
                   </div>
                 )}

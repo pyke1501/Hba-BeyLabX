@@ -97,7 +97,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                   rounds: [],
                 });
               }}
-              className="!bg-[#1d6ff2] !text-white !border-[#1d6ff2]"
+              className="!bg-[#D6B25E] !text-[#0C0C0C] !border-[#D6B25E]"
             >
               Bắt đầu trận
             </button>
@@ -147,35 +147,35 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
         </div>
 
         <div className="grid grid-cols-3 items-center text-center gap-2">
-          <div className="rounded-lg bg-white dark:bg-[#171a21] border border-slate-200 dark:border-[#2a303d] py-3 px-2">
+          <div className="rounded-lg bg-white dark:bg-[#151515] border border-slate-200 dark:border-[#2A2721] py-3 px-2">
             <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
               Bạn
             </div>
-            <div className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums mt-0.5">
+            <div className="font-display text-4xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums mt-0.5">
               {me}
             </div>
           </div>
 
           <div className="flex flex-col items-center justify-center gap-1">
-            <span className="text-xs font-bold text-slate-400">VS</span>
+            <span className="text-xs font-bold text-[#8B867B]">VS</span>
             <span
-              className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+              className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${
                 finished
                   ? me > opp
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                  : 'bg-[#1d6ff2]/15 text-[#1d6ff2] dark:text-[#4d97ff]'
+                    ? 'bg-emerald-500/15 text-emerald-700 border-emerald-500/35 dark:text-emerald-300'
+                    : 'bg-rose-500/15 text-rose-700 border-rose-500/35 dark:text-rose-300'
+                  : 'bg-[#D6B25E]/20 text-[#8A6A22] border-[#D6B25E]/50 dark:text-[#F0D68C]'
               }`}
             >
               {finished ? (me > opp ? 'Thắng trận' : 'Thua trận') : `Ván ${draft.rounds.length + 1}`}
             </span>
           </div>
 
-          <div className="rounded-lg bg-white dark:bg-[#171a21] border border-slate-200 dark:border-[#2a303d] py-3 px-2">
+          <div className="rounded bg-[#FAF7F0] dark:bg-[#151515] border border-[#D5CCB9] dark:border-[#2A2721] py-3 px-2">
             <div className="text-[11px] font-semibold uppercase tracking-wide text-rose-600 dark:text-rose-400">
               Đối thủ
             </div>
-            <div className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums mt-0.5">
+            <div className="font-display text-4xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums mt-0.5">
               {opp}
             </div>
           </div>
@@ -200,8 +200,8 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                     onClick={() => setSelectedId(c.id)}
                     className={`flex items-center gap-2.5 p-2 rounded-lg border text-left transition cursor-pointer ${
                       active
-                        ? 'border-[#1d6ff2] bg-[#1d6ff2]/10'
-                        : 'border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#14171d] hover:border-slate-400'
+                        ? 'border-[#D6B25E] bg-[#D6B25E]/12'
+                        : 'border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#151515] hover:border-slate-400'
                     }`}
                   >
                     <PartImage id={c.bladeId} name={c.bladeName} size="sm" />
@@ -215,7 +215,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
           </div>
 
           {/* 3. Separate Winner vs Finish Buttons */}
-          <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-[#2a303d]">
+          <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-[#2A2721]">
             <div className="space-y-1.5">
               <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Bước 1 · Chọn bên thắng ván này
@@ -228,7 +228,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                   className={`min-h-[44px] rounded-lg border text-sm font-semibold transition cursor-pointer ${
                     winner === 'me'
                       ? 'bg-emerald-600 border-emerald-600 text-white'
-                      : 'bg-white dark:bg-[#14171d] border-slate-200 dark:border-[#2a303d] text-slate-700 dark:text-slate-300'
+                      : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   ✓ Tôi thắng
@@ -240,7 +240,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                   className={`min-h-[44px] rounded-lg border text-sm font-semibold transition cursor-pointer ${
                     winner === 'opponent'
                       ? 'bg-rose-600 border-rose-600 text-white'
-                      : 'bg-white dark:bg-[#14171d] border-slate-200 dark:border-[#2a303d] text-slate-700 dark:text-slate-300'
+                      : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   ✕ Đối thủ thắng
@@ -269,12 +269,12 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                     key={f}
                     type="button"
                     onClick={() => record(f)}
-                    className="min-h-[48px] rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#14171d] hover:border-[#2f81ff] px-3 py-2 flex flex-col items-center justify-center transition cursor-pointer"
+                    className="min-h-[48px] rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#151515] hover:border-[#F0D68C] px-3 py-2 flex flex-col items-center justify-center transition cursor-pointer"
                   >
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
                       {f === 'Draw' ? 'Hòa' : f}
                     </span>
-                    <span className="text-[11px] font-semibold text-[#1d6ff2] dark:text-[#4d97ff] tabular-nums">
+                    <span className="text-[11px] font-semibold text-[#8A6A22] dark:text-[#D6B25E] tabular-nums">
                       +{FINISH_POINTS[f]} điểm
                     </span>
                   </button>
@@ -291,7 +291,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
           {draft.rounds.map((r, i) => (
             <span
               key={r.id}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-[#2a303d] bg-slate-50 dark:bg-[#1f242e] px-2 py-1 text-xs"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-[#2A2721] bg-slate-50 dark:bg-[#1C1B18] px-2 py-1 text-xs"
             >
               <span className="text-slate-400 tabular-nums">#{i + 1}</span>
               <span className="font-medium text-slate-800 dark:text-slate-200">
@@ -304,7 +304,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
       )}
 
       {/* 4. Undo / Save / Discard */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-[#2a303d]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-[#2A2721]">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

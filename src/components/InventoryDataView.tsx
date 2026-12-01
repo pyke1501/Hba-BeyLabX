@@ -105,7 +105,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
   };
 
   const inputClass =
-    'rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100';
+    'rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100';
 
   const filteredBlades = blades.filter(visible);
   const filteredAssists = CX_ASSIST_BLADES.filter(visible);
@@ -177,17 +177,17 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
     if (!row || (!row.releases?.length && !row.dataUrl)) return null;
     return (
       <details
-        className="w-full pt-1.5 border-t border-slate-200/70 dark:border-[#2a303d]/80 text-[11px] text-slate-600 dark:text-slate-300"
+        className="w-full pt-1.5 border-t border-[#D5CCB9] dark:border-[#2A2721] text-[11px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <summary className="cursor-pointer select-none font-medium text-[#1d6ff2] dark:text-[#4d97ff]">
+        <summary className="cursor-pointer select-none font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:text-[#F0D68C]">
           Chi tiết phát hành ({row.releases?.length ?? 0}) & nguồn
         </summary>
-        <div className="mt-1.5 space-y-1">
+        <div className="mt-1.5 space-y-1 paper-inset">
           {row.releases?.slice(0, 4).map((rel) => (
-            <div key={rel.id} className="leading-snug">
-              <span className="font-medium text-slate-800 dark:text-slate-200">{rel.name}</span>
-              {rel.date && <span className="text-slate-400"> · {rel.date}</span>}
+            <div key={rel.id} className="leading-snug text-[#1D1B17]">
+              <span className="font-semibold">{rel.name}</span>
+              {rel.date && <span className="text-[#5D5A53]"> · {rel.date}</span>}
               {rel.url && (
                 <>
                   {' · '}
@@ -195,7 +195,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                     href={rel.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[#1d6ff2] dark:text-[#4d97ff] underline"
+                    className="text-[#8A6A22] font-semibold underline"
                   >
                     Nguồn
                   </a>
@@ -204,12 +204,12 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
             </div>
           ))}
           {(row.releases?.length ?? 0) > 4 && (
-            <div className="text-[10px] text-slate-400">
+            <div className="text-[10px] text-[#5D5A53]">
               Và {(row.releases?.length ?? 0) - 4} đợt phát hành khác
             </div>
           )}
           {row.weightSource && (
-            <div className="text-[10px] text-slate-500 dark:text-slate-400">
+            <div className="text-[10px] text-[#5D5A53]">
               Nguồn cân nặng: {row.weightSource}
             </div>
           )}
@@ -219,7 +219,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                 href={row.dataUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[10px] text-[#1d6ff2] dark:text-[#4d97ff] underline"
+                className="text-[10px] text-[#8A6A22] font-semibold underline"
               >
                 Dữ liệu catalogue gốc
               </a>
@@ -263,8 +263,8 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                 key={p.id}
                 className={`p-3 rounded-lg border transition flex flex-col justify-between gap-2.5 ${
                   owned
-                    ? 'bg-[#1d6ff2]/10 border-[#1d6ff2]/60'
-                    : 'bg-white dark:bg-[#14171d] border-slate-200 dark:border-[#2a303d]'
+                    ? 'bg-[#D6B25E]/12 border-[#D6B25E]/70'
+                    : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -276,12 +276,12 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                           {p.name}
                         </span>
                         {showCode && (
-                          <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#222733] text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#23201A] text-[10px] font-semibold text-slate-700 dark:text-slate-300">
                             {p.shortCode}
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] font-medium text-[#1d6ff2] dark:text-[#4d97ff]">
+                      <div className="text-[11px] font-medium text-[#8A6A22] dark:text-[#D6B25E]">
                         {partTypeLabel}
                         {p.archetype ? ` · ${p.archetype}` : ''}
                       </div>
@@ -303,8 +303,8 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                       aria-label={`${owned ? 'Bỏ đánh dấu' : 'Đánh dấu đang có'} ${p.name}`}
                       className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition ${
                         owned
-                          ? 'bg-[#1d6ff2] border-[#1d6ff2] text-white'
-                          : 'border-slate-300 dark:border-[#323948] text-slate-600 dark:text-slate-300 hover:border-slate-400'
+                          ? 'bg-[#D6B25E] border-[#D6B25E] text-[#0C0C0C]'
+                          : 'border-slate-300 dark:border-[#3A3428] text-slate-600 dark:text-slate-300 hover:border-slate-400'
                       }`}
                     >
                       {owned && <Check className="w-3 h-3" />}
@@ -344,16 +344,16 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display text-2xl text-[#1D1B17] dark:text-[#ECE8DE]">
             Kho linh kiện & Dữ liệu
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Tìm nhanh, đánh dấu part đang có và sao lưu dữ liệu IndexedDB / JSON
+          <p className="font-editorial italic text-sm text-[#5D5A53] dark:text-[#9F998C]">
+            Tìm nhanh theo tên hoặc ký hiệu, đánh dấu sở hữu và sao lưu dữ liệu IndexedDB / JSON
           </p>
         </div>
         <a
           href={import.meta.env.BASE_URL + 'part-image-credits.md'}
-          className="text-xs font-medium text-[#1d6ff2] dark:text-[#4d97ff] underline"
+          className="text-xs font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:text-[#F0D68C] underline"
           target="_blank"
           rel="noreferrer"
         >
@@ -364,7 +364,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
       {statusMsg && (
         <div
           role="status"
-          className="rounded-lg border border-[#1d6ff2]/40 bg-[#1d6ff2]/10 px-4 py-2.5 text-xs font-medium text-[#1d6ff2] dark:text-[#4d97ff]"
+          className="rounded-lg border border-[#D6B25E]/50 bg-[#D6B25E]/12 px-4 py-2.5 text-xs font-medium text-[#8A6A22] dark:text-[#D6B25E]"
         >
           {statusMsg}
         </div>
@@ -377,7 +377,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               aria-label="Tìm trong kho theo tên hoặc ký hiệu"
-              className="w-full rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+              className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
               placeholder="Tìm trong kho theo tên, bí danh hoặc ký hiệu (vd: Heavy, H, Break, B, W)..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -387,7 +387,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
           <div
             role="tablist"
             aria-label="Bộ lọc loại linh kiện trong kho"
-            className="flex flex-wrap gap-1.5 rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-100 dark:bg-[#101216] p-1"
+            className="flex flex-wrap gap-1.5 rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-1"
           >
             {(
               [
@@ -429,7 +429,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                 onClick={() => setPartTab(t.id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
                   partTab === t.id
-                    ? 'bg-[#1d6ff2] text-white'
+                    ? 'bg-[#D6B25E] text-[#0C0C0C]'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -461,8 +461,8 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                     key={b.id}
                     className={`p-3 rounded-lg border transition flex flex-col justify-between gap-2 ${
                       owned
-                        ? 'bg-[#1d6ff2]/10 border-[#1d6ff2]/60'
-                        : 'bg-white dark:bg-[#14171d] border-slate-200 dark:border-[#2a303d] hover:border-slate-400'
+                        ? 'bg-[#D6B25E]/12 border-[#D6B25E]/70'
+                        : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] hover:border-slate-400'
                     }`}
                   >
                     <button
@@ -477,7 +477,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                           <span>{b.name}</span>
                           <TierBadge tier={b.tier} />
                         </div>
-                        <div className="text-[11px] font-medium text-[#1d6ff2] dark:text-[#4d97ff]">
+                        <div className="text-[11px] font-medium text-[#8A6A22] dark:text-[#D6B25E]">
                           {getKindLabel(b.id, 'Blade')} · {b.archetype}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -493,8 +493,8 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                         <span
                           className={`w-5 h-5 rounded flex items-center justify-center border ${
                             owned
-                              ? 'bg-[#1d6ff2] border-[#1d6ff2] text-white'
-                              : 'border-slate-300 dark:border-[#323948]'
+                              ? 'bg-[#D6B25E] border-[#D6B25E] text-[#0C0C0C]'
+                              : 'border-slate-300 dark:border-[#3A3428]'
                           }`}
                         >
                           {owned && <Check className="w-3.5 h-3.5" />}
@@ -502,7 +502,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                         <span
                           className={`text-[10px] font-semibold ${
                             owned
-                              ? 'text-[#1d6ff2] dark:text-[#4d97ff]'
+                              ? 'text-[#8A6A22] dark:text-[#D6B25E]'
                               : 'text-slate-400 dark:text-slate-500'
                           }`}
                         >
@@ -548,8 +548,8 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                     key={r.id}
                     className={`p-3 rounded-lg border transition flex flex-col justify-between gap-2 ${
                       owned
-                        ? 'bg-[#1d6ff2]/10 border-[#1d6ff2]/60'
-                        : 'bg-white dark:bg-[#14171d] border-slate-200 dark:border-[#2a303d] hover:border-slate-400'
+                        ? 'bg-[#D6B25E]/12 border-[#D6B25E]/70'
+                        : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] hover:border-slate-400'
                     }`}
                   >
                     <button
@@ -565,7 +565,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                           </span>
                           <TierBadge tier={r.tier} />
                         </div>
-                        <div className="text-[11px] font-medium text-[#1d6ff2] dark:text-[#4d97ff]">
+                        <div className="text-[11px] font-medium text-[#8A6A22] dark:text-[#D6B25E]">
                           {getKindLabel(r.id, 'Ratchet')}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -581,8 +581,8 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                       <span
                         className={`w-5 h-5 rounded flex items-center justify-center shrink-0 border ${
                           owned
-                            ? 'bg-[#1d6ff2] border-[#1d6ff2] text-white'
-                            : 'border-slate-300 dark:border-[#323948]'
+                            ? 'bg-[#D6B25E] border-[#D6B25E] text-[#0C0C0C]'
+                            : 'border-slate-300 dark:border-[#3A3428]'
                         }`}
                       >
                         {owned && <Check className="w-3.5 h-3.5" />}
@@ -616,8 +616,8 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                     key={b.id}
                     className={`p-3 rounded-lg border transition flex flex-col justify-between gap-2 ${
                       owned
-                        ? 'bg-[#1d6ff2]/10 border-[#1d6ff2]/60'
-                        : 'bg-white dark:bg-[#14171d] border-slate-200 dark:border-[#2a303d] hover:border-slate-400'
+                        ? 'bg-[#D6B25E]/12 border-[#D6B25E]/70'
+                        : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] hover:border-slate-400'
                     }`}
                   >
                     <button
@@ -633,7 +633,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                           </span>
                           <TierBadge tier={b.tier} />
                         </div>
-                        <div className="text-[11px] font-medium text-[#1d6ff2] dark:text-[#4d97ff]">
+                        <div className="text-[11px] font-medium text-[#8A6A22] dark:text-[#D6B25E]">
                           Bit · {b.archetype}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -643,8 +643,8 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                       <span
                         className={`w-5 h-5 rounded flex items-center justify-center shrink-0 border ${
                           owned
-                            ? 'bg-[#1d6ff2] border-[#1d6ff2] text-white'
-                            : 'border-slate-300 dark:border-[#323948]'
+                            ? 'bg-[#D6B25E] border-[#D6B25E] text-[#0C0C0C]'
+                            : 'border-slate-300 dark:border-[#3A3428]'
                         }`}
                       >
                         {owned && <Check className="w-3.5 h-3.5" />}
@@ -667,7 +667,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
       {/* Add Custom Blade */}
       <form onSubmit={handleAddCustom} className="panel p-5 space-y-3">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-          <Plus className="w-4 h-4 text-[#2f81ff]" />
+          <Plus className="w-4 h-4 text-[#D6B25E]" />
           Thêm Blade mới
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-6 gap-2.5">

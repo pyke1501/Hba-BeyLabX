@@ -203,10 +203,10 @@ export const MetaView: React.FC<MetaViewProps> = ({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display text-2xl text-[#1D1B17] dark:text-[#ECE8DE]">
             Meta Beyblade X ({metaSnapshot.lastUpdated})
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="font-editorial italic text-sm text-[#5D5A53] dark:text-[#9F998C]">
             {metaSnapshot.sourceLabel} · Phiên bản {metaSnapshot.version} · {metaSnapshot.combos.length} combos
           </p>
         </div>
@@ -234,8 +234,8 @@ export const MetaView: React.FC<MetaViewProps> = ({
       {/* Sync Panel */}
       {showSyncPanel && (
         <div className="panel p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#2a303d]">
-            <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-100 dark:bg-[#101216] p-0.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#2A2721]">
+            <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-0.5">
               {(
                 [
                   { id: 'quick', label: 'Nhập nhanh' },
@@ -249,7 +249,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   onClick={() => setSyncTab(t.id)}
                   className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
                     syncTab === t.id
-                      ? 'bg-[#1d6ff2] text-white'
+                      ? 'bg-[#D6B25E] text-[#0C0C0C]'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -265,7 +265,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   name="mergeMode"
                   checked={mergeMode === 'merge'}
                   onChange={() => setMergeMode('merge')}
-                  className="accent-[#1d6ff2]"
+                  className="accent-[#D6B25E]"
                 />
                 Gộp thêm
               </label>
@@ -275,7 +275,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   name="mergeMode"
                   checked={mergeMode === 'replace'}
                   onChange={() => setMergeMode('replace')}
-                  className="accent-[#1d6ff2]"
+                  className="accent-[#D6B25E]"
                 />
                 Thay thế toàn bộ
               </label>
@@ -286,11 +286,11 @@ export const MetaView: React.FC<MetaViewProps> = ({
             <div className="space-y-2.5">
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Dán mỗi dòng 1 combo theo mẫu{' '}
-                <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1f242e] text-slate-800 dark:text-slate-200">
+                <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1C1B18] text-slate-800 dark:text-slate-200">
                   Tên Combo | Tier | Hệ | Ghi chú
                 </code>{' '}
                 hoặc{' '}
-                <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1f242e] text-slate-800 dark:text-slate-200">
+                <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1C1B18] text-slate-800 dark:text-slate-200">
                   Impact Drake 9-60 Low Rush (S)
                 </code>
               </p>
@@ -299,7 +299,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                 value={quickTextInput}
                 onChange={(e) => setQuickTextInput(e.target.value)}
                 placeholder={`Impact Drake 9-60 Low Rush | S | Attack | Cao su đánh văng rất mạnh\nMeteor Dragoon 9-60 Elevate (S)`}
-                className="w-full rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] p-3 text-xs font-mono text-slate-800 dark:text-slate-200"
+                className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] p-3 text-xs font-mono text-slate-800 dark:text-slate-200"
               />
               <button
                 type="button"
@@ -344,7 +344,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                 value={rawJsonInput}
                 onChange={(e) => setRawJsonInput(e.target.value)}
                 placeholder='Hoặc dán JSON Meta vào đây: {"version": "2027.01", "combos": [...]}'
-                className="w-full rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] p-2.5 text-xs font-mono text-slate-800 dark:text-slate-200"
+                className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] p-2.5 text-xs font-mono text-slate-800 dark:text-slate-200"
               />
               <button
                 type="button"
@@ -368,7 +368,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   value={feedUrlInput}
                   onChange={(e) => setFeedUrlInput(e.target.value)}
                   placeholder="https://raw.githubusercontent.com/.../meta-latest.json"
-                  className="flex-1 min-w-0 rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+                  className="flex-1 min-w-0 rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
                 />
                 <button
                   type="button"
@@ -439,7 +439,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   );
                 })}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-[#2a303d]">
+              <p className="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-[#2A2721]">
                 {deck.strategyNotes}
               </p>
             </div>
@@ -449,7 +449,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#171a21] p-0.5">
+        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#151515] p-0.5">
           {(['ALL', 'SS', 'S', 'A'] as const).map((t) => (
             <button
               key={t}
@@ -457,7 +457,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
               onClick={() => setTierFilter(t)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                 tierFilter === t
-                  ? 'bg-[#1d6ff2] text-white'
+                  ? 'bg-[#D6B25E] text-[#0C0C0C]'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -466,7 +466,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
           ))}
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#171a21] p-0.5">
+        <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#151515] p-0.5">
           {(['ALL', 'Attack', 'Stamina', 'Defense', 'Balance'] as const).map((a) => (
             <button
               key={a}
@@ -474,7 +474,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
               onClick={() => setArchFilter(a)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                 archFilter === a
-                  ? 'bg-[#1d6ff2] text-white'
+                  ? 'bg-[#D6B25E] text-[#0C0C0C]'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -544,7 +544,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition ${
                       isSaved
                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 cursor-default'
-                        : 'bg-[#1d6ff2] hover:bg-[#175fd4] text-white cursor-pointer'
+                        : 'bg-[#D6B25E] hover:bg-[#F0D68C] text-[#0C0C0C] cursor-pointer'
                     }`}
                   >
                     {isSaved ? (
@@ -611,7 +611,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                 </div>
               </div>
 
-              <div className="pt-2.5 border-t border-slate-200 dark:border-[#2a303d] text-xs text-slate-500 dark:text-slate-400 flex flex-wrap justify-between gap-2">
+              <div className="pt-2.5 border-t border-slate-200 dark:border-[#2A2721] text-xs text-slate-500 dark:text-slate-400 flex flex-wrap justify-between gap-2">
                 <span>{combo.recommendedLaunch}</span>
                 <span className="font-medium text-slate-700 dark:text-slate-300">
                   {combo.recommendedStadium}

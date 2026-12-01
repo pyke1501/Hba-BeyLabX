@@ -414,7 +414,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
   };
 
   const selectClass =
-    'w-full rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] px-3 py-2 text-sm text-slate-900 dark:text-slate-100';
+    'w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-3 py-2 text-sm text-slate-900 dark:text-slate-100';
 
   const activeVisualParts: { id: string; name: string; role: string }[] = [
     ...(isCx && lockChip ? [{ id: lockChip.id, name: lockChip.name, role: 'Lock Chip' }] : []),
@@ -430,20 +430,20 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display text-2xl text-[#1D1B17] dark:text-[#ECE8DE]">
             Lắp combo & Deck 3on3
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Cấu hình BX / UX / CX, xem trước hình dáng và kiểm tra luật 3on3
+          <p className="font-editorial italic text-sm text-[#5D5A53] dark:text-[#9F998C]">
+            Cấu hình BX / UX / CX / CX Expand, xem trước từng lớp linh kiện và kiểm tra luật 3on3
           </p>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 panel !p-2.5 cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1D1B17] dark:text-[#ECE8DE] panel !p-2.5 cursor-pointer">
           <input
             type="checkbox"
             checked={onlyOwned}
             onChange={(e) => setOnlyOwned(e.target.checked)}
-            className="accent-[#1d6ff2]"
+            className="accent-[#D6B25E]"
           />
           Chỉ hiện linh kiện đang sở hữu
         </label>
@@ -464,7 +464,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
             <div
               role="group"
               aria-label="Chọn cấu hình dòng Bey"
-              className="inline-flex flex-wrap gap-1 rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-100 dark:bg-[#101216] p-1"
+              className="inline-flex flex-wrap gap-1 rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-1"
             >
               {(
                 [
@@ -478,10 +478,10 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                   key={m.id}
                   type="button"
                   onClick={() => handleConfigModeChange(m.id)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${
+                  className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition ${
                     configMode === m.id
-                      ? 'bg-[#1d6ff2] text-white'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[#D6B25E] text-[#0C0C0C]'
+                      : 'text-[#5D5A53] dark:text-[#9F998C] hover:text-[#1D1B17] dark:hover:text-[#F0D68C]'
                   }`}
                 >
                   {m.label}
@@ -498,7 +498,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               aria-label="Tìm linh kiện theo tên hoặc bí danh"
-              className="w-full rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+              className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
               placeholder="Tìm linh kiện theo tên, ký hiệu hoặc bí danh (VD: Blast, Rage, H, Break, 9-60)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -638,7 +638,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               <div className="flex items-center sm:flex-col sm:text-center gap-3 py-1">
                 {integrated ? (
                   <>
-                    <span className="inline-flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 dark:border-[#323948] text-[11px] text-slate-500 dark:text-slate-400 text-center p-2">
+                    <span className="inline-flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 dark:border-[#3A3428] text-[11px] text-slate-500 dark:text-slate-400 text-center p-2">
                       Liền Blade
                     </span>
                     <div className="min-w-0">
@@ -716,7 +716,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               <div className="flex items-center sm:flex-col sm:text-center gap-3 py-1">
                 {fusion ? (
                   <>
-                    <span className="inline-flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 dark:border-[#323948] text-[11px] text-slate-500 dark:text-slate-400 text-center p-2">
+                    <span className="inline-flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 dark:border-[#3A3428] text-[11px] text-slate-500 dark:text-slate-400 text-center p-2">
                       Liền Ratchet
                     </span>
                     <div className="min-w-0">
@@ -929,7 +929,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value)}
               placeholder="Ghi chú riêng cho combo..."
-              className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#12151b] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+              className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
             />
             <button
               type="button"
@@ -944,7 +944,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
         </div>
 
         {/* Right: Sticky Visual Combo Preview */}
-        <aside className="lg:col-span-5 lg:sticky lg:top-20 panel p-5 space-y-4">
+        <aside className="lg:col-span-5 lg:sticky lg:top-20 panel-gold lookbook-rings p-5 space-y-4">
           {!blade ? (
             <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
               Chọn Blade hoặc tắt bộ lọc "Chỉ hiện linh kiện đang sở hữu" để xem cấu hình hoàn chỉnh.
@@ -995,7 +995,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                   </div>
                 </div>
                 <div className="text-right shrink-0 tabular-nums">
-                  <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                  <div className="font-display text-2xl sm:text-3xl text-[#8A6A22] dark:text-[#D6B25E]">
                     {totalWeight !== undefined
                       ? `${totalWeight}g`
                       : complete && describedAssembly.missingWeightParts.length > 0
@@ -1017,7 +1017,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                 <ComboOrderedPartsList parts={describedAssembly.orderedParts} showWeights />
               </div>
 
-              <div className="divide-y divide-slate-200 dark:divide-[#2a303d] border-t border-b border-slate-200 dark:border-[#2a303d] text-xs">
+              <div className="divide-y divide-slate-200 dark:divide-[#2A2721] border-t border-b border-slate-200 dark:border-[#2A2721] text-xs">
                 <div className="py-2 flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Chiều cao Ratchet</span>
                   <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
@@ -1089,7 +1089,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
             Combo đã lưu ({combos.length})
           </h2>
-          <div className="divide-y divide-slate-200 dark:divide-[#2a303d] max-h-96 overflow-y-auto">
+          <div className="divide-y divide-slate-200 dark:divide-[#2A2721] max-h-96 overflow-y-auto">
             {combos.map((c) => {
               const info = describeComboAssembly(c, { blades, ratchets, bits }, inventory);
               return (
@@ -1131,12 +1131,12 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleLoadSavedCombo(c)}
-                        className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-[#2a303d] text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2f81ff] inline-flex items-center gap-1 cursor-pointer"
-                        title="Mở cấu hình này trong Builder"
-                      >
+                    <button
+                      type="button"
+                      onClick={() => handleLoadSavedCombo(c)}
+                      className="px-2.5 py-1 rounded border border-[#D5CCB9] dark:border-[#2A2721] text-xs font-medium text-[#1D1B17] dark:text-[#ECE8DE] hover:border-[#F0D68C] inline-flex items-center gap-1 cursor-pointer"
+                      title="Mở cấu hình này trong Builder"
+                    >
                         <ArrowUpRight className="w-3.5 h-3.5" />
                         Mở
                       </button>
@@ -1160,7 +1160,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
         {/* Deck 3on3 */}
         <div id="deck-3on3" className="panel p-5 space-y-4 scroll-mt-20">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#2f81ff]" />
+            <Layers className="w-4 h-4 text-[#D6B25E]" />
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Deck 3on3 (0 trùng part)
@@ -1228,7 +1228,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
             </button>
           </div>
 
-          <div className="divide-y divide-slate-200 dark:divide-[#2a303d] pt-1">
+          <div className="divide-y divide-slate-200 dark:divide-[#2A2721] pt-1">
             {decks.map((d) => (
               <div key={d.id} className="py-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
