@@ -52,7 +52,7 @@ npm run preview
 
 ## Deploy trên Cloudflare Workers
 
-Dùng Node.js 24, chạy `npm ci`, `npm test` và `npm run build`. Cấu hình `wrangler.jsonc` trỏ Worker `hba-beylabx` đến thư mục tĩnh `dist/`. Vite sao chép `public/_headers` sang `dist/_headers` để Cloudflare áp dụng CSP, HSTS và các header bảo vệ trình duyệt. Khi dùng tên miền riêng, bật chuyển hướng HTTP sang HTTPS trong Cloudflare. [Cloudflare Static Assets Headers](https://developers.cloudflare.com/workers/static-assets/headers/)
+Dùng Node.js 24, chạy `npm ci`, `npm test` và `npm run build`. Worker `hba-beylabx` xử lý mọi yêu cầu qua `worker.js`. HTTP chuyển sang HTTPS bằng mã 308 và giữ nguyên đường dẫn, query và phương thức. Với HTTPS, Worker phục vụ `dist/` qua binding `ASSETS`, áp dụng CSP, HSTS và các header từ `public/_headers`. [Cloudflare Static Assets](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) · [Cloudflare Static Assets Headers](https://developers.cloudflare.com/workers/static-assets/headers/)
 
 Feed Meta chỉ nhận URL HTTPS cùng website hoặc từ `raw.githubusercontent.com`. Lần tải có giới hạn 10 giây và 2 MiB. Có thể nhập JSON từ nguồn khác qua tệp hoặc dán nội dung. Giới hạn Meta là 2 MiB và backup Kho là 25 MiB. Trước khi phát hành, kiểm tra header trên URL preview, ảnh, đồng bộ Meta và xuất/nhập backup.
 

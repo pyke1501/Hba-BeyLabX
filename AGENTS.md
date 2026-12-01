@@ -37,7 +37,7 @@ npm run preview   # Preview production build
 
 Always run `npm test` and `npm run build` after code changes.
 
-Cloudflare Workers serves `dist/` via `wrangler.jsonc`. Keep the feed origin in `src/db/inputLimits.ts` synchronized with `connect-src` in `public/_headers`. The input limits apply to files, text and streamed Meta responses. Backup and Meta parsers remain in `src/db/storage.ts`.
+Cloudflare runs `worker.js` first for every request, redirects HTTP with 308 and serves HTTPS via the `ASSETS` binding for `dist/`. Preserve that routing and the headers in `public/_headers`. Keep the feed origin in `src/db/inputLimits.ts` synchronized with `connect-src`. The input limits apply to files, text and streamed Meta responses. Backup and Meta parsers remain in `src/db/storage.ts`.
 
 ---
 
