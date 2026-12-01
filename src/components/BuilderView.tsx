@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/Language';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -72,6 +73,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
   onAddDeck,
   onDeleteDeck,
 }) => {
+  const { t: tr } = useLanguage();
   const [configMode, setConfigMode] = useState<BuilderConfigMode>('ALL');
   const [selectedBladeId, setSelectedBladeId] = useState<string>(blades[0]?.id ?? '');
   const [selectedRatchetId, setSelectedRatchetId] = useState<string>(ratchets[0]?.id ?? '');
@@ -191,7 +193,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
 
   const previewName = [
     selection.cxLockChip,
-    selection.bladeName || 'Chưa chọn Blade',
+    selection.bladeName || tr("Chưa chọn Blade"),
     metal ? (over?.shortCode ?? '?') : undefined,
     isCx ? assistBlade?.shortCode : undefined,
     selection.ratchetName,
@@ -214,40 +216,40 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
   const slotErrors = {
     blade: !blade
       ? onlyOwned && visibleBlades.length === 0
-        ? 'Chưa có Blade thuộc cấu hình này trong Kho.'
-        : 'Vui lòng chọn Blade.'
+        ? tr("Chưa có Blade thuộc cấu hình này trong Kho.")
+        : tr("Vui lòng chọn Blade.")
       : undefined,
     ratchet:
       blade && !integrated && !ratchet
         ? model?.restrictions?.ratchetType
-          ? 'Blade này chỉ dùng Ratchet Simple (O) — vui lòng chọn lại.'
+          ? tr("Blade này chỉ dùng Ratchet Simple (O) — vui lòng chọn lại.")
           : onlyOwned && visibleRatchets.length === 0
-            ? 'Chưa có Ratchet phù hợp trong Kho.'
-            : 'Vui lòng chọn Ratchet.'
+            ? tr("Chưa có Ratchet phù hợp trong Kho.")
+            : tr("Vui lòng chọn Ratchet.")
         : undefined,
     bit:
       blade && !fusion && !bit
         ? onlyOwned && visibleBits.length === 0
-          ? 'Chưa có Bit phù hợp trong Kho.'
-          : 'Vui lòng chọn Bit.'
+          ? tr("Chưa có Bit phù hợp trong Kho.")
+          : tr("Vui lòng chọn Bit.")
         : undefined,
     lockChip:
       isCx && !lockChip
         ? onlyOwned && chips.length === 0
-          ? 'Chưa có Lock Chip trong Kho.'
-          : 'Thiếu Lock Chip bắt buộc cho cấu hình CX.'
+          ? tr("Chưa có Lock Chip trong Kho.")
+          : tr("Thiếu Lock Chip bắt buộc cho cấu hình CX.")
         : undefined,
     overBlade:
       metal && !over
         ? onlyOwned && overs.length === 0
-          ? 'Chưa có Over Blade trong Kho (CX Expand).'
-          : 'Chưa xác định Over Blade — hãy chọn part tương thích.'
+          ? tr("Chưa có Over Blade trong Kho (CX Expand).")
+          : tr("Chưa xác định Over Blade — hãy chọn part tương thích.")
         : undefined,
     assistBlade:
       isCx && !assistBlade
         ? onlyOwned && assists.length === 0
-          ? 'Chưa có Assist Blade trong Kho.'
-          : 'Thiếu Assist Blade bắt buộc cho cấu hình CX.'
+          ? tr("Chưa có Assist Blade trong Kho.")
+          : tr("Thiếu Assist Blade bắt buộc cho cấu hình CX.")
         : undefined,
   };
 
@@ -281,22 +283,22 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
   const synergyHint = useMemo(() => {
     if (integrated || fusion || !blade || !ratchet || !bit) return '';
     if (blade.spin === 'Left' && bit.name === 'Elevate') {
-      return 'Left-spin kết hợp Elevate tạo khả năng cướp vòng quay (LAD) rất tốt ở cuối trận.';
+      return tr("Left-spin kết hợp Elevate tạo khả năng cướp vòng quay (LAD) rất tốt ở cuối trận.");
     }
     if (blade.archetype === 'Stamina' && (bit.name === 'Hexa' || bit.name === 'Free Ball')) {
-      return 'Phối hợp chuẩn Meta Stamina/Defense: trụ tâm chắc và giữ thế cân bằng tốt.';
+      return tr("Phối hợp chuẩn Meta Stamina/Defense: trụ tâm chắc và giữ thế cân bằng tốt.");
     }
     if (blade.archetype === 'Attack' && (bit.name === 'Low Rush' || bit.name === 'Rush')) {
-      return 'Phối hợp chuẩn Meta Attack: tốc độ Xtreme Dash cao nhưng vẫn giữ thể lực.';
+      return tr("Phối hợp chuẩn Meta Attack: tốc độ Xtreme Dash cao nhưng vẫn giữ thể lực.");
     }
     if ((ratchet.heightMm ?? Infinity) <= 6 && bit.burstResistance === 'High') {
-      return 'Trọng tâm thấp (≤6 mm) và khả năng chống Burst cao, an toàn khi va chạm.';
+      return tr("Trọng tâm thấp (≤6 mm) và khả năng chống Burst cao, an toàn khi va chạm.");
     }
     if (ratchet.burstResistance === 'Low' && blade.archetype === 'Attack') {
-      return 'Lưu ý: Ratchet này dễ bị móc Burst khi đánh Attack va chạm mạnh.';
+      return tr("Lưu ý: Ratchet này dễ bị móc Burst khi đánh Attack va chạm mạnh.");
     }
-    return 'Cấu hình cân bằng — hãy lưu lại và test thực tế để kiểm chứng tỉ lệ thắng.';
-  }, [blade, ratchet, bit, integrated, fusion]);
+    return tr("Cấu hình cân bằng — hãy lưu lại và test thực tế để kiểm chứng tỉ lệ thắng.");
+  }, [tr, blade, ratchet, bit, integrated, fusion]);
 
   const handleSaveBuiltCombo = () => {
     if (!complete || !blade) return;
@@ -417,10 +419,10 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl text-[#1D1B17] dark:text-[#ECE8DE]">
-            Lắp combo & Deck 3on3
+            {tr("Lắp combo & Deck 3on3")}
           </h1>
           <p className="font-editorial italic text-sm text-[#5D5A53] dark:text-[#9F998C]">
-            Cấu hình BX / UX / CX / CX Expand, xem trước từng lớp linh kiện và kiểm tra luật 3on3
+            {tr("Cấu hình BX / UX / CX / CX Expand, xem trước từng lớp linh kiện và kiểm tra luật 3on3")}
           </p>
         </div>
 
@@ -431,13 +433,13 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
             onChange={(e) => setOnlyOwned(e.target.checked)}
             className="accent-[#D6B25E]"
           />
-          Chỉ hiện linh kiện đang sở hữu
+          {tr("Chỉ hiện linh kiện đang sở hữu")}
         </label>
       </div>
 
       {onlyOwned && !complete && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs font-medium text-amber-800 dark:text-amber-300">
-          Kho hiện chưa đủ linh kiện cho cấu hình này. Hãy tắt bộ lọc hoặc bổ sung trong Kho.
+          {tr("Kho hiện chưa đủ linh kiện cho cấu hình này. Hãy tắt bộ lọc hoặc bổ sung trong Kho.")}
         </div>
       )}
 
@@ -449,15 +451,15 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div
               role="group"
-              aria-label="Chọn cấu hình dòng Bey"
+              aria-label={tr("Chọn cấu hình dòng Bey")}
               className="inline-flex flex-wrap gap-1 rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-1"
             >
               {(
                 [
-                  { id: 'ALL', label: 'Tất cả' },
-                  { id: 'BX_UX', label: 'BX / UX (3 món)' },
-                  { id: 'CX', label: 'CX (5 món)' },
-                  { id: 'CX_EXPAND', label: 'CX Expand (6 món)' },
+                  { id: 'ALL', label: tr("Tất cả") },
+                  { id: 'BX_UX', label: tr("BX / UX (3 món)") },
+                  { id: 'CX', label: tr("CX (5 món)") },
+                  { id: 'CX_EXPAND', label: tr("CX Expand (6 món)") },
                 ] as const
               ).map((m) => (
                 <button
@@ -475,7 +477,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               ))}
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-              <span>Đang lắp:</span>
+              <span>{tr("Đang lắp:")}</span>
               <ConfigKindTag kind={describedAssembly.configKind} />
             </div>
           </div>
@@ -483,9 +485,9 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
-              aria-label="Tìm linh kiện theo tên hoặc bí danh"
+              aria-label={tr("Tìm linh kiện theo tên hoặc bí danh")}
               className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
-              placeholder="Tìm linh kiện theo tên, ký hiệu hoặc bí danh (VD: Blast, Rage, H, Break, 9-60)..."
+              placeholder={tr("Tìm linh kiện theo tên, ký hiệu hoặc bí danh (VD: Blast, Rage, H, Break, 9-60)...")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -562,7 +564,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                 </span>
                 {blade && (
                   <span className="tabular-nums text-slate-500 dark:text-slate-400">
-                    {formatWeight(blade.weightGrams)}
+                    {tr(formatWeight(blade.weightGrams))}
                   </span>
                 )}
               </div>
@@ -571,7 +573,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                 {blade && <PartImage id={blade.id} name={blade.name} size="lg" />}
                 <div className="min-w-0">
                   <div className="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">
-                    {blade?.name ?? 'Chưa chọn'}
+                    {blade?.name ?? tr("Chưa chọn")}
                   </div>
                   {blade && (
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -582,17 +584,17 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               </div>
 
               <label className="block space-y-1">
-                <span className="sr-only">Đổi Blade</span>
+                <span className="sr-only">{tr("Đổi Blade")}</span>
                 <select
-                  aria-label="Đổi Blade"
+                  aria-label={tr("Đổi Blade")}
                   value={blade?.id ?? ''}
                   onChange={(e) => handleSelectBlade(e.target.value)}
                   className={selectClass}
                 >
-                  {!blade && <option value="">-- Chọn Blade --</option>}
+                  {!blade && <option value="">{tr("-- Chọn Blade --")}</option>}
                   {visibleBlades.map((b) => (
                     <option key={b.id} value={b.id}>
-                      [{catalogueById.get(b.id)?.kind === 'metal' ? 'CX Expand' : b.line}] {b.name} ({formatWeight(b.weightGrams)})
+                      [{catalogueById.get(b.id)?.kind === 'metal' ? 'CX Expand' : b.line}] {b.name} ({tr(formatWeight(b.weightGrams))})
                     </option>
                   ))}
                 </select>
@@ -616,7 +618,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                 </span>
                 {!integrated && ratchet && (
                   <span className="tabular-nums text-slate-500 dark:text-slate-400">
-                    {formatWeight(ratchet.weightGrams)}
+                    {tr(formatWeight(ratchet.weightGrams))}
                   </span>
                 )}
               </div>
@@ -625,11 +627,11 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                 {integrated ? (
                   <>
                     <span className="inline-flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 dark:border-[#3A3428] text-[11px] text-slate-500 dark:text-slate-400 text-center p-2">
-                      Liền Blade
+                      {tr("Liền Blade")}
                     </span>
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                        Tích hợp liền Blade
+                        {tr("Tích hợp liền Blade")}
                       </div>
                     </div>
                   </>
@@ -644,33 +646,33 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                         {ratchet.burstResistance
                           ? `Burst: ${ratchet.burstResistance}`
                           : ratchet.heightMm !== undefined
-                            ? `Cao ${ratchet.heightMm} mm · ${ratchet.sides} cạnh`
+                            ? tr("Cao {0} mm · {1} cạnh", ratchet.heightMm, ratchet.sides ?? '—')
                             : 'Ratchet'}
                       </div>
                     </div>
                   </>
                 ) : (
                   <div className="text-sm font-semibold text-amber-700 dark:text-amber-300 py-4">
-                    Chưa xác định
+                    {tr("Chưa xác định")}
                   </div>
                 )}
               </div>
 
               <label className="block space-y-1">
-                <span className="sr-only">Đổi Ratchet</span>
+                <span className="sr-only">{tr("Đổi Ratchet")}</span>
                 <select
-                  aria-label="Đổi Ratchet"
+                  aria-label={tr("Đổi Ratchet")}
                   disabled={integrated}
                   value={integrated ? '' : ratchet?.id ?? ''}
                   onChange={(e) => setSelectedRatchetId(e.target.value)}
                   className={selectClass}
                 >
-                  {integrated && <option value="">Liền Blade</option>}
-                  {!integrated && !ratchet && <option value="">-- Chọn Ratchet --</option>}
+                  {integrated && <option value="">{tr("Liền Blade")}</option>}
+                  {!integrated && !ratchet && <option value="">{tr("-- Chọn Ratchet --")}</option>}
                   {!integrated &&
                     visibleRatchets.map((r) => (
                       <option key={r.id} value={r.id}>
-                        {r.name} ({formatWeight(r.weightGrams)})
+                        {r.name} ({tr(formatWeight(r.weightGrams))})
                       </option>
                     ))}
                 </select>
@@ -694,7 +696,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                 </span>
                 {!fusion && bit && (
                   <span className="tabular-nums text-slate-500 dark:text-slate-400">
-                    {formatWeight(bit.weightGrams)}
+                    {tr(formatWeight(bit.weightGrams))}
                   </span>
                 )}
               </div>
@@ -703,11 +705,11 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                 {fusion ? (
                   <>
                     <span className="inline-flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 dark:border-[#3A3428] text-[11px] text-slate-500 dark:text-slate-400 text-center p-2">
-                      Liền Ratchet
+                      {tr("Liền Ratchet")}
                     </span>
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                        Tích hợp liền Ratchet
+                        {tr("Tích hợp liền Ratchet")}
                       </div>
                     </div>
                   </>
@@ -725,22 +727,22 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                   </>
                 ) : (
                   <div className="text-sm font-semibold text-amber-700 dark:text-amber-300 py-4">
-                    Chưa xác định
+                    {tr("Chưa xác định")}
                   </div>
                 )}
               </div>
 
               <label className="block space-y-1">
-                <span className="sr-only">Đổi Bit</span>
+                <span className="sr-only">{tr("Đổi Bit")}</span>
                 <select
-                  aria-label="Đổi Bit"
+                  aria-label={tr("Đổi Bit")}
                   disabled={fusion}
                   value={fusion ? '' : bit?.id ?? ''}
                   onChange={(e) => setSelectedBitId(e.target.value)}
                   className={selectClass}
                 >
-                  {fusion && <option value="">Liền Ratchet</option>}
-                  {!fusion && !bit && <option value="">-- Chọn Bit --</option>}
+                  {fusion && <option value="">{tr("Liền Ratchet")}</option>}
+                  {!fusion && !bit && <option value="">{tr("-- Chọn Bit --")}</option>}
                   {!fusion &&
                     visibleBits.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -766,11 +768,11 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-600 dark:text-slate-300">
-                  Over Blade ({overs.length}) · Bắt buộc cho CX Expand
+                  Over Blade ({overs.length}{tr(") · Bắt buộc cho CX Expand")}
                 </span>
                 {over && (
                   <span className="tabular-nums text-slate-500 dark:text-slate-400">
-                    +{formatWeight(over.weightGrams)}
+                    +{tr(formatWeight(over.weightGrams))}
                   </span>
                 )}
               </div>
@@ -779,7 +781,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                   <PartImage id={over.id} name={over.name} size="md" />
                 ) : (
                   <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-amber-500/60 bg-amber-500/10 text-[10px] font-medium text-amber-700 dark:text-amber-300 text-center p-1">
-                    Chưa xác định
+                    {tr("Chưa xác định")}
                   </span>
                 )}
                 <div className="min-w-0 flex-1 space-y-1.5">
@@ -790,18 +792,18 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                         : 'text-amber-700 dark:text-amber-300'
                     }`}
                   >
-                    {over ? `${over.name} (${over.shortCode})` : 'Chưa xác định'}
+                    {over ? `${over.name} (${over.shortCode})` : tr("Chưa xác định")}
                   </div>
                   <select
-                    aria-label="Đổi Over Blade"
+                    aria-label={tr("Đổi Over Blade")}
                     className={selectClass}
                     value={over?.id ?? ''}
                     onChange={(e) => setOverId(e.target.value)}
                   >
-                    <option value="">Chưa xác định — Chọn Over Blade</option>
+                    <option value="">{tr("Chưa xác định — Chọn Over Blade")}</option>
                     {overs.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name} ({p.shortCode}) · {formatWeight(p.weightGrams)}
+                        {p.name} ({p.shortCode}) · {tr(formatWeight(p.weightGrams))}
                       </option>
                     ))}
                   </select>
@@ -829,7 +831,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                   </span>
                   {lockChip && (
                     <span className="tabular-nums text-slate-500 dark:text-slate-400">
-                      +{formatWeight(lockChip.weightGrams)}
+                      +{tr(formatWeight(lockChip.weightGrams))}
                     </span>
                   )}
                 </div>
@@ -837,18 +839,18 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                   {lockChip && <PartImage id={lockChip.id} name={lockChip.name} size="md" />}
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                      {lockChip?.name ?? 'Chưa xác định'}
+                      {lockChip?.name ?? tr("Chưa xác định")}
                     </div>
                     <select
-                      aria-label="Đổi CX Lock Chip"
+                      aria-label={tr("Đổi CX Lock Chip")}
                       value={lockChip?.id ?? ''}
                       onChange={(e) => setSelectedLockChipId(e.target.value)}
                       className={selectClass}
                     >
-                      {!lockChip && <option value="">Chưa xác định — Chọn Lock Chip</option>}
+                      {!lockChip && <option value="">{tr("Chưa xác định — Chọn Lock Chip")}</option>}
                       {chips.map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.name} (+{formatWeight(c.weightGrams)})
+                          {c.name} (+{tr(formatWeight(c.weightGrams))})
                         </option>
                       ))}
                     </select>
@@ -872,7 +874,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                   </span>
                   {assistBlade && (
                     <span className="tabular-nums text-slate-500 dark:text-slate-400">
-                      +{formatWeight(assistBlade.weightGrams)}
+                      +{tr(formatWeight(assistBlade.weightGrams))}
                     </span>
                   )}
                 </div>
@@ -882,18 +884,18 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                   )}
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                      {assistBlade ? `${assistBlade.name} (${assistBlade.shortCode})` : 'Chưa xác định'}
+                      {assistBlade ? `${assistBlade.name} (${assistBlade.shortCode})` : tr("Chưa xác định")}
                     </div>
                     <select
-                      aria-label="Đổi CX Assist Blade"
+                      aria-label={tr("Đổi CX Assist Blade")}
                       value={assistBlade?.id ?? ''}
                       onChange={(e) => setSelectedAssistId(e.target.value)}
                       className={selectClass}
                     >
-                      {!assistBlade && <option value="">Chưa xác định — Chọn Assist Blade</option>}
+                      {!assistBlade && <option value="">{tr("Chưa xác định — Chọn Assist Blade")}</option>}
                       {assists.map((a) => (
                         <option key={a.id} value={a.id}>
-                          {a.name} ({a.shortCode}) · +{formatWeight(a.weightGrams)} · {a.archetype}
+                          {a.name} ({a.shortCode}) · +{tr(formatWeight(a.weightGrams))} · {a.archetype}
                         </option>
                       ))}
                     </select>
@@ -914,7 +916,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               type="text"
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value)}
-              placeholder="Ghi chú riêng cho combo..."
+              placeholder={tr("Ghi chú riêng cho combo...")}
               className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
             />
             <button
@@ -924,7 +926,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               className="btn-primary w-full sm:w-auto"
             >
               <Plus className="w-4 h-4" />
-              Lưu Combo
+              {tr("Lưu Combo")}
             </button>
           </div>
         </div>
@@ -933,13 +935,13 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
         <aside className="lg:col-span-5 lg:sticky lg:top-20 panel-gold lookbook-rings p-5 space-y-4">
           {!blade ? (
             <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-              Chọn Blade hoặc tắt bộ lọc "Chỉ hiện linh kiện đang sở hữu" để xem cấu hình hoàn chỉnh.
+              {tr("Chọn Blade hoặc tắt bộ lọc \"Chỉ hiện linh kiện đang sở hữu\" để xem cấu hình hoàn chỉnh.")}
             </div>
           ) : (
             <>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Cấu hình hoàn chỉnh
+                  {tr("Cấu hình hoàn chỉnh")}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <ConfigKindTag kind={describedAssembly.configKind} />
@@ -977,55 +979,55 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                   <div className="flex items-center gap-2.5 mt-1 text-xs text-slate-500 dark:text-slate-400">
                     <ArchetypeDot archetype={blade.archetype} />
                     <span>·</span>
-                    <span>{blade.spin === 'Left' ? 'Quay Trái' : 'Quay Phải'}</span>
+                    <span>{blade.spin === 'Left' ? tr("Quay Trái") : tr("Quay Phải")}</span>
                   </div>
                 </div>
                 <div className="text-right shrink-0 tabular-nums">
-                  <div className="font-display text-2xl sm:text-3xl text-[#8A6A22] dark:text-[#D6B25E]">
+                  <div className="font-score text-2xl sm:text-3xl text-[#8A6A22] dark:text-[#D6B25E]">
                     {totalWeight !== undefined
                       ? `${totalWeight}g`
                       : complete && describedAssembly.missingWeightParts.length > 0
-                        ? 'Chưa đầy đủ'
+                        ? tr("Chưa đầy đủ")
                         : '—'}
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
                     {complete && describedAssembly.missingWeightParts.length > 0
-                      ? `~${describedAssembly.knownWeightGrams ?? 0}g+ (thiếu ${describedAssembly.missingWeightParts.join(', ')})`
-                      : 'Tổng trọng lượng'}
+                      ? tr("~{0}g+ (thiếu {1})", describedAssembly.knownWeightGrams ?? 0, describedAssembly.missingWeightParts.join(', '))
+                      : tr("Tổng trọng lượng")}
                   </div>
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Chi tiết cấu hình ({describedAssembly.configKind})
+                  {tr("Chi tiết cấu hình (")}{describedAssembly.configKind})
                 </div>
                 <ComboOrderedPartsList parts={describedAssembly.orderedParts} showWeights />
               </div>
 
               <div className="divide-y divide-slate-200 dark:divide-[#2A2721] border-t border-b border-slate-200 dark:border-[#2A2721] text-xs">
                 <div className="py-2 flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Chiều cao Ratchet</span>
+                  <span className="text-slate-500 dark:text-slate-400">{tr("Chiều cao Ratchet")}</span>
                   <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
                     {integrated
-                      ? 'Liền Blade'
+                      ? tr("Liền Blade")
                       : ratchet?.heightMm !== undefined
                         ? `${ratchet.heightMm} mm`
-                        : 'Chưa rõ'}
+                        : tr("Chưa rõ")}
                   </span>
                 </div>
                 {(ratchet?.burstResistance || bit?.burstResistance || integrated || fusion) && (
                   <div className="py-2 flex justify-between">
-                    <span className="text-slate-500 dark:text-slate-400">Chống Burst</span>
+                    <span className="text-slate-500 dark:text-slate-400">{tr("Chống Burst")}</span>
                     <span className="font-semibold text-slate-900 dark:text-white">
                       {[
                         integrated
-                          ? 'Ratchet Liền Blade'
+                          ? tr("Ratchet Liền Blade")
                           : ratchet?.burstResistance
                             ? `Ratchet ${ratchet.burstResistance}`
                             : null,
                         fusion
-                          ? 'Bit Liền Ratchet'
+                          ? tr("Bit Liền Ratchet")
                           : bit?.burstResistance
                             ? `Bit ${bit.burstResistance}`
                             : null,
@@ -1037,7 +1039,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                 )}
                 {bit?.xDashSpeed !== undefined && !fusion && (
                   <div className="py-2 flex justify-between tabular-nums">
-                    <span className="text-slate-500 dark:text-slate-400">Tốc độ X-Dash</span>
+                    <span className="text-slate-500 dark:text-slate-400">{tr("Tốc độ X-Dash")}</span>
                     <span className="font-semibold text-slate-900 dark:text-white">
                       {bit.xDashSpeed}/10
                     </span>
@@ -1045,7 +1047,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                 )}
                 {bit?.staminaRating !== undefined && !fusion && (
                   <div className="py-2 flex justify-between tabular-nums">
-                    <span className="text-slate-500 dark:text-slate-400">Độ bền Stamina</span>
+                    <span className="text-slate-500 dark:text-slate-400">{tr("Độ bền Stamina")}</span>
                     <span className="font-semibold text-slate-900 dark:text-white">
                       {bit.staminaRating}/10
                     </span>
@@ -1061,7 +1063,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
 
               {matchedMeta && (
                 <div className="text-xs bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 rounded-lg px-3 py-2 font-medium">
-                  Khớp Meta Tier {matchedMeta.tier} ({matchedMeta.metaSharePercent}% tỉ lệ dùng).
+                  {tr("Khớp Meta Tier")}{' '}{matchedMeta.tier} ({matchedMeta.metaSharePercent}{tr("% tỉ lệ dùng).")}
                 </div>
               )}
             </>
@@ -1073,7 +1075,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="panel p-5 space-y-3">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-            Combo đã lưu ({combos.length})
+            {tr("Combo đã lưu (")}{combos.length})
           </h2>
           <div className="divide-y divide-slate-200 dark:divide-[#2A2721] max-h-96 overflow-y-auto">
             {combos.map((c) => {
@@ -1086,7 +1088,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                         <PartImage id={info.thumbnailPartId ?? c.bladeId} name={c.bladeName} size="sm" />
                         {info.thumbnailCaption && (
                           <span className="text-[9px] text-slate-400 leading-tight text-center max-w-[54px]">
-                            {info.thumbnailCaption}
+                            {tr(info.thumbnailCaption)}
                           </span>
                         )}
                       </div>
@@ -1105,12 +1107,12 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                             {c.totalWeightGrams !== undefined
                               ? `${c.totalWeightGrams}g`
                               : info.missingWeightParts.length > 0
-                                ? `Chưa đầy đủ (~${info.knownWeightGrams ?? 0}g+)`
-                                : 'Chưa rõ số đo'}
+                                ? tr("Chưa đầy đủ (~{0}g+)", info.knownWeightGrams ?? 0)
+                                : tr("Chưa rõ số đo")}
                           </span>
                           {info.configKind === 'CX Expand' && !c.cxOverBlade && (
                             <span className="text-amber-700 dark:text-amber-300 font-medium">
-                              · Over Blade: Chưa xác định
+                              {tr("· Over Blade: Chưa xác định")}
                             </span>
                           )}
                         </div>
@@ -1121,16 +1123,16 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                       type="button"
                       onClick={() => handleLoadSavedCombo(c)}
                       className="px-2.5 py-1 rounded border border-[#D5CCB9] dark:border-[#2A2721] text-xs font-medium text-[#1D1B17] dark:text-[#ECE8DE] hover:border-[#F0D68C] inline-flex items-center gap-1 cursor-pointer"
-                      title="Mở cấu hình này trong Builder"
+                      title={tr("Mở cấu hình này trong Builder")}
                     >
                         <ArrowUpRight className="w-3.5 h-3.5" />
-                        Mở
+                        {tr("Mở")}
                       </button>
                       <button
                         type="button"
                         onClick={() => onDeleteCombo(c.id)}
                         className="text-slate-400 hover:text-rose-500 p-1.5 cursor-pointer"
-                        aria-label={`Xóa combo ${c.name}`}
+                        aria-label={tr("Xóa combo {0}", c.name)}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1149,10 +1151,10 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
             <Layers className="w-4 h-4 text-[#D6B25E]" />
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Deck 3on3 (0 trùng part)
+                {tr("Deck 3on3 (0 trùng part)")}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Kiểm tra tự động luật không trùng Blade, Ratchet hoặc Bit
+                {tr("Kiểm tra tự động luật không trùng Blade, Ratchet hoặc Bit")}
               </p>
             </div>
           </div>
@@ -1162,7 +1164,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               type="text"
               value={deckName}
               onChange={(e) => setDeckName(e.target.value)}
-              placeholder="Tên Deck..."
+              placeholder={tr("Tên Deck...")}
               className={selectClass}
             />
             {[
@@ -1202,7 +1204,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               ) : (
                 <AlertTriangle className="w-4 h-4 shrink-0" />
               )}
-              {deckValidation.reason}
+              {tr(deckValidation.reason)}
             </span>
             <button
               type="button"
@@ -1210,7 +1212,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
               onClick={handleSaveDeck}
               className="btn-primary !min-h-[32px] !py-1 !px-3 !text-xs shrink-0"
             >
-              Lưu Deck
+              {tr("Lưu Deck")}
             </button>
           </div>
 
@@ -1225,7 +1227,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                     type="button"
                     onClick={() => onDeleteDeck(d.id)}
                     className="text-slate-400 hover:text-rose-500 p-1 cursor-pointer"
-                    aria-label={`Xóa deck ${d.name}`}
+                    aria-label={tr("Xóa deck {0}", d.name)}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1248,7 +1250,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
                         />
                         {info?.thumbnailCaption && (
                           <span className="text-[10px] text-slate-400">
-                            {info.thumbnailCaption}
+                            {tr(info.thumbnailCaption)}
                           </span>
                         )}
                         <div className="flex flex-wrap items-center justify-center gap-1">

@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/Language';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
@@ -64,6 +65,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
   onDeleteMatch,
   initialOpenLogger = false,
 }) => {
+  const { t: tr } = useLanguage();
   const [showLogger, setShowLogger] = useState(initialOpenLogger || !!draft?.rounds.length);
   const defaults: MatchDraft = {
     format: 'FirstTo4', stadium: 'Takara Tomy Xtreme', tag: 'Giao hữu',
@@ -183,10 +185,10 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl text-[#1D1B17] dark:text-[#ECE8DE]">
-            Ghi trận & Lịch sử đấu
+            {tr("Ghi trận & Lịch sử đấu")}
           </h1>
           <p className="font-editorial italic text-sm text-[#5D5A53] dark:text-[#9F998C]">
-            Xtreme +3 · Burst +2 · Over +2 · Spin +1 · Hòa 0
+            {tr("Xtreme +3 · Burst +2 · Over +2 · Spin +1 · Hòa 0")}
           </p>
         </div>
         <button
@@ -196,11 +198,11 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
         >
           {showLogger ? (
             <>
-              <ChevronUp className="w-4 h-4" /> Thu gọn form ghi trận
+              <ChevronUp className="w-4 h-4" />{' '}{tr("Thu gọn form ghi trận")}
             </>
           ) : (
             <>
-              <Plus className="w-4 h-4" /> Ghi trận mới
+              <Plus className="w-4 h-4" />{' '}{tr("Ghi trận mới")}
             </>
           )}
         </button>
@@ -213,19 +215,19 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
           <div className="panel-inset p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
               <span>
-                {FORMATS.find((f) => f.id === format)?.label} · {stadiumLabel(stadium)}
+                {tr(FORMATS.find((f) => f.id === format)?.label ?? '')} · {stadiumLabel(stadium)}
               </span>
               <span className="tabular-nums font-medium">
-                {draftRounds.length} ván đã ghi
+                {draftRounds.length === 1 ? tr('1 ván đã ghi') : tr('{0} ván đã ghi', draftRounds.length)}
               </span>
             </div>
 
             <div className="grid grid-cols-3 items-center text-center gap-2">
               <div className="rounded bg-[#FAF7F0] dark:bg-[#151515] border border-[#D5CCB9] dark:border-[#2A2721] py-3 px-2">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-                  Bạn
+                  {tr("Bạn")}
                 </div>
-                <div className="font-display text-4xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums mt-0.5">
+                <div className="font-score text-4xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums mt-0.5">
                   {draftScores.me}
                 </div>
               </div>
@@ -243,15 +245,15 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 >
                   {finished
                     ? draftScores.me > draftScores.opp
-                      ? 'Đủ điểm thắng'
-                      : 'Đối thủ đủ điểm'
-                    : `Ván ${draftRounds.length + 1}`}
+                      ? tr("Đủ điểm thắng")
+                      : tr("Đối thủ đủ điểm")
+                    : tr("Ván {0}", draftRounds.length + 1)}
                 </span>
               </div>
 
               <div className="rounded bg-[#FAF7F0] dark:bg-[#151515] border border-[#D5CCB9] dark:border-[#2A2721] py-3 px-2">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-rose-600 dark:text-rose-400 truncate">
-                  {opponentName.trim() || 'Đối thủ'}
+                  {opponentName.trim() || tr("Đối thủ")}
                 </div>
                 <div className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums mt-0.5">
                   {draftScores.opp}
@@ -264,7 +266,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="panel-inset p-3 space-y-2">
               <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Combo của bạn đang dùng
+                {tr("Combo của bạn đang dùng")}
               </div>
               <div className="flex items-center gap-2.5">
                 {activeCombo && (
@@ -290,7 +292,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
 
             <div className="panel-inset p-3 space-y-2">
               <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Combo đối thủ
+                {tr("Combo đối thủ")}
               </div>
               <div className="flex items-center gap-2">
                 {oppBladeObj && (
@@ -306,7 +308,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                       {b.name} ({b.archetype})
                     </option>
                   ))}
-                  <option value="Custom">Khác...</option>
+                  <option value="Custom">{tr("Khác...")}</option>
                 </select>
               </div>
               <div className="flex gap-2">
@@ -314,7 +316,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                   type="text"
                   value={oppComboCustom}
                   onChange={(e) => updateDraft({ oppComboCustom: e.target.value })}
-                  placeholder="Chi tiết combo đối thủ..."
+                  placeholder={tr("Chi tiết combo đối thủ...")}
                   className={inputClass}
                 />
                 <select
@@ -334,7 +336,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
           {/* Quick Opponent Chips */}
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs text-slate-500 dark:text-slate-400 mr-1">
-              Đối thủ phổ biến:
+              {tr("Đối thủ phổ biến:")}
             </span>
             {QUICK_OPPONENTS.map((name) => (
               <button
@@ -356,7 +358,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
           <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-[#2A2721]">
             <div className="space-y-1.5">
               <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Bước 1 · Chọn bên thắng ván {draftRounds.length + 1}
+                {tr("Bước 1 · Chọn bên thắng ván")}{' '}{draftRounds.length + 1}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -369,7 +371,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                       : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] text-slate-700 dark:text-slate-300'
                   }`}
                 >
-                  <Check className="w-4 h-4" /> Tôi thắng
+                  <Check className="w-4 h-4" />{' '}{tr("Tôi thắng")}
                 </button>
                 <button
                   type="button"
@@ -381,7 +383,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                       : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] text-slate-700 dark:text-slate-300'
                   }`}
                 >
-                  <X className="w-4 h-4" /> Đối thủ thắng
+                  <X className="w-4 h-4" />{' '}{tr("Đối thủ thắng")}
                 </button>
               </div>
             </div>
@@ -389,7 +391,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-600 dark:text-slate-300">
-                  Bước 2 · Chọn kiểu Finish & điểm cộng
+                  {tr("Bước 2 · Chọn kiểu Finish & điểm cộng")}
                 </span>
                 <span
                   className={
@@ -398,17 +400,17 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                       : 'font-semibold text-rose-600 dark:text-rose-400'
                   }
                 >
-                  Sẽ cộng cho: {roundWinner === 'me' ? 'Bạn' : 'Đối thủ'}
+                  {tr("Sẽ cộng cho:")}{' '}{roundWinner === 'me' ? tr("Bạn") : tr("Đối thủ")}
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {(
                   [
-                    { type: 'Xtreme', label: 'Xtreme', pts: '+3 điểm' },
-                    { type: 'Burst', label: 'Burst', pts: '+2 điểm' },
-                    { type: 'Over', label: 'Over', pts: '+2 điểm' },
-                    { type: 'Spin', label: 'Spin', pts: '+1 điểm' },
-                    { type: 'Draw', label: 'Hòa', pts: '0 điểm' },
+                    { type: 'Xtreme', label: 'Xtreme', pts: tr("+3 điểm") },
+                    { type: 'Burst', label: 'Burst', pts: tr("+2 điểm") },
+                    { type: 'Over', label: 'Over', pts: tr("+2 điểm") },
+                    { type: 'Spin', label: 'Spin', pts: tr("+1 điểm") },
+                    { type: 'Draw', label: tr("Hòa"), pts: tr("0 điểm") },
                   ] as { type: FinishType; label: string; pts: string }[]
                 ).map((btn) => (
                   <button
@@ -445,7 +447,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                     </span>
                     <span className="text-slate-400">vs</span>
                     <span className="text-slate-600 dark:text-slate-300 truncate">
-                      {r.opponentComboName || 'Chưa rõ'}
+                      {r.opponentComboName || tr("Chưa rõ")}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -456,7 +458,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                         setDraftRounds((prev) => prev.filter((item) => item.id !== r.id))
                       }
                       className="text-slate-400 hover:text-rose-500 p-1 cursor-pointer"
-                      aria-label={`Xóa ván ${i + 1}`}
+                      aria-label={tr("Xóa ván {0}", i + 1)}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -469,12 +471,12 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
           {/* Match Metadata (Format, Stadium, Tag, Opponent Name) */}
           <details className="rounded-lg border border-slate-200 dark:border-[#2A2721] p-3">
             <summary className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Cài đặt trận đấu (Thể thức, Sân, Tag, Tên đối thủ)
+              {tr("Cài đặt trận đấu (Thể thức, Sân, Tag, Tên đối thủ)")}
             </summary>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
               <div>
                 <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Thể thức
+                  {tr("Thể thức")}
                 </label>
                 <select
                   disabled={draftRounds.length > 0}
@@ -484,14 +486,14 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 >
                   {FORMATS.map((f) => (
                     <option key={f.id} value={f.id}>
-                      {f.label}
+                      {tr(f.label)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Sân đấu
+                  {tr("Sân đấu")}
                 </label>
                 <select
                   value={stadium}
@@ -507,7 +509,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Phân loại
+                  {tr("Phân loại")}
                 </label>
                 <select
                   value={tag}
@@ -516,20 +518,20 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                   }
                   className={inputClass}
                 >
-                  <option value="Giải đấu">Giải đấu</option>
-                  <option value="Giao hữu">Giao hữu</option>
-                  <option value="Test Combo">Test Combo</option>
+                  <option value="Giải đấu">{tr("Giải đấu")}</option>
+                  <option value="Giao hữu">{tr("Giao hữu")}</option>
+                  <option value="Test Combo">{tr('Test Combo')}</option>
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Đối thủ (tùy chọn)
+                  {tr("Đối thủ (tùy chọn)")}
                 </label>
                 <input
                   type="text"
                   value={opponentName}
                   onChange={(e) => updateDraft({ opponentName: e.target.value })}
-                  placeholder="Tên người chơi..."
+                  placeholder={tr("Tên người chơi...")}
                   className={inputClass}
                 />
               </div>
@@ -542,7 +544,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
               type="text"
               value={matchNotes}
               onChange={(e) => updateDraft({ matchNotes: e.target.value })}
-              placeholder="Ghi chú góc phóng / rút kinh nghiệm..."
+              placeholder={tr("Ghi chú góc phóng / rút kinh nghiệm...")}
               className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
             />
             <div className="flex flex-wrap items-center gap-2">
@@ -553,7 +555,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                 className="btn-secondary"
               >
                 <RotateCcw className="w-4 h-4" />
-                Hoàn tác ván cuối
+                {tr("Hoàn tác ván cuối")}
               </button>
               <button
                 type="button"
@@ -563,8 +565,8 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
               >
                 <Save className="w-4 h-4" />
                 {target && !finished
-                  ? `Cần đạt ${target}đ để lưu`
-                  : `Lưu trận đấu (${draftScores.me}–${draftScores.opp})`}
+                  ? tr("Cần đạt {0}đ để lưu", target)
+                  : tr("Lưu trận đấu ({0}–{1})", draftScores.me, draftScores.opp)}
               </button>
             </div>
           </div>
@@ -579,7 +581,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm theo tên combo, đối thủ, ghi chú..."
+            placeholder={tr("Tìm theo tên combo, đối thủ, ghi chú...")}
             className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#151515] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
           />
         </div>
@@ -595,7 +597,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              {t === 'ALL' ? 'Tất cả' : t}
+              {t === 'ALL' ? tr("Tất cả") : tr(t)}
             </button>
           ))}
         </div>
@@ -614,7 +616,7 @@ export const MatchTrackerView: React.FC<MatchTrackerViewProps> = ({
         ))}
         {filteredMatches.length === 0 && (
           <div className="panel py-12 text-center text-sm text-slate-500 dark:text-slate-400">
-            Chưa có trận đấu nào khớp với bộ lọc.
+            {tr("Chưa có trận đấu nào khớp với bộ lọc.")}
           </div>
         )}
       </div>

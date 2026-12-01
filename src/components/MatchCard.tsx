@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/Language';
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { stadiumLabel } from '../data/stadiums';
@@ -10,6 +11,7 @@ export const MatchCard: React.FC<{
   onEdit: (match: MatchRecord) => void;
   onDelete: () => void;
 }> = ({ match, blades, onEdit, onDelete }) => {
+  const { t: tr, locale } = useLanguage();
   const [expanded, setExpanded] = useState(true);
   const [selectedRounds, setSelectedRounds] = useState<string[]>([]);
   const [opponentCombo, setOpponentCombo] = useState('');
@@ -31,10 +33,10 @@ export const MatchCard: React.FC<{
                   : 'bg-slate-200 dark:bg-[#232834] text-slate-700 dark:text-slate-300'
             }`}
           >
-            {isWin ? 'Thắng' : isLoss ? 'Thua' : 'Hòa'} {match.myScore}–{match.opponentScore}
+            {isWin ? tr("Thắng") : isLoss ? tr('Thua') : tr("Hòa")} {match.myScore}–{match.opponentScore}
           </span>
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-            {match.tag}
+            {tr(match.tag)}
           </span>
           <span className="text-xs text-slate-400">·</span>
           <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -51,12 +53,12 @@ export const MatchCard: React.FC<{
         </div>
 
         <div className="flex items-center gap-2 text-xs text-slate-400">
-          <span>{new Date(match.date).toLocaleDateString('vi-VN')}</span>
+          <span>{new Date(match.date).toLocaleDateString(locale)}</span>
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
             className="p-1 hover:text-slate-700 dark:hover:text-white cursor-pointer"
-            title="Thu gọn/Mở rộng"
+            title={tr("Thu gọn/Mở rộng")}
           >
             {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -64,7 +66,7 @@ export const MatchCard: React.FC<{
             type="button"
             onClick={onDelete}
             className="p-1 hover:text-rose-500 cursor-pointer"
-            title="Xóa trận đấu"
+            title={tr("Xóa trận đấu")}
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -86,7 +88,7 @@ export const MatchCard: React.FC<{
                   </span>
                   <span className="text-slate-400 mx-1">vs</span>
                   <span className="text-slate-600 dark:text-slate-300">
-                    {r.opponentComboName || 'Chưa rõ'}
+                    {r.opponentComboName || tr("Chưa rõ")}
                   </span>
                 </div>
                 <FinishBadge finish={r.finishType} winner={r.winner} />
@@ -95,7 +97,7 @@ export const MatchCard: React.FC<{
           </div>
           <details className="text-xs text-slate-600 dark:text-slate-300">
             <summary className="font-medium hover:text-[#F0D68C]">
-              Sửa / Bổ sung combo đối thủ
+              {tr("Sửa / Bổ sung combo đối thủ")}
             </summary>
             <div className="controls mt-3">
               {match.rounds.map((r, i) => (
@@ -112,15 +114,15 @@ export const MatchCard: React.FC<{
                     }
                     className="accent-[#D6B25E]"
                   />
-                  Ván {i + 1}
+                  {tr("Ván")}{' '}{i + 1}
                 </label>
               ))}
             </div>
             <div className="controls mt-3">
               <label>
-                Blade đối thủ
+                {tr("Blade đối thủ")}
                 <select value={bladeId} onChange={(e) => setBladeId(e.target.value)}>
-                  <option value="">Chọn Blade</option>
+                  <option value="">{tr("Chọn Blade")}</option>
                   {blades.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name}
@@ -129,10 +131,10 @@ export const MatchCard: React.FC<{
                 </select>
               </label>
               <label>
-                Combo đối thủ
+                {tr("Combo đối thủ")}
                 <input
                   value={opponentCombo}
-                  placeholder="Tên combo (tùy chọn)"
+                  placeholder={tr("Tên combo (tùy chọn)")}
                   onChange={(e) => setOpponentCombo(e.target.value)}
                 />
               </label>
@@ -157,13 +159,13 @@ export const MatchCard: React.FC<{
                   setSelectedRounds([]);
                 }}
               >
-                Lưu cho ván đã chọn
+                {tr("Lưu cho ván đã chọn")}
               </button>
             </div>
           </details>
           {match.notes && (
             <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
-              Ghi chú: {match.notes}
+              {tr("Ghi chú:")}{' '}{match.notes}
             </p>
           )}
         </>

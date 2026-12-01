@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/Language';
 import React, { useMemo, useRef, useState } from 'react';
 import { BookmarkPlus, Check, Download, RefreshCw, Upload } from 'lucide-react';
 import { LATEST_META_SNAPSHOT } from '../data/meta';
@@ -33,6 +34,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
   onSaveMetaCombo,
   onUpdateMetaSnapshot,
 }) => {
+  const { t: tr } = useLanguage();
   const [tierFilter, setTierFilter] = useState<'ALL' | MetaTier>('ALL');
   const [archFilter, setArchFilter] = useState<'ALL' | BeyArchetype>('ALL');
   const [showSyncPanel, setShowSyncPanel] = useState(false);
@@ -99,7 +101,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
       onUpdateMetaSnapshot(validated, feedUrlInput);
       setSyncMessage({
         type: 'ok',
-        text: `Đã đồng bộ Meta mới nhất ${validated.version} (${validated.combos.length} combos).`,
+        text: tr("Đã đồng bộ Meta mới nhất {0} ({1} combos).", validated.version, validated.combos.length),
       });
       return;
     } catch {
@@ -110,13 +112,13 @@ export const MetaView: React.FC<MetaViewProps> = ({
     onUpdateMetaSnapshot(LATEST_META_SNAPSHOT, feedUrlInput);
     setSyncMessage({
       type: 'ok',
-      text: `Đã đồng bộ Meta ${LATEST_META_SNAPSHOT.version} (${LATEST_META_SNAPSHOT.combos.length} combos).`,
+      text: tr("Đã đồng bộ Meta {0} ({1} combos).", LATEST_META_SNAPSHOT.version, LATEST_META_SNAPSHOT.combos.length),
     });
   };
 
   const handleFetchRemoteMeta = async () => {
     if (!feedUrlInput.trim()) {
-      setSyncMessage({ type: 'err', text: 'Vui lòng nhập URL JSON Meta Feed.' });
+      setSyncMessage({ type: 'err', text: tr("Vui lòng nhập URL JSON Meta Feed.") });
       return;
     }
     setIsSyncing(true);
@@ -128,12 +130,12 @@ export const MetaView: React.FC<MetaViewProps> = ({
       const count = applySnapshot(validated, url.href);
       setSyncMessage({
         type: 'ok',
-        text: `Đã cập nhật Meta từ URL (${count} combos).`,
+        text: tr("Đã cập nhật Meta từ URL ({0} combos).", count),
       });
     } catch (err) {
       setSyncMessage({
         type: 'err',
-        text: `Không thể tải từ URL (${err instanceof Error ? err.message : 'Lỗi mạng / CORS'}). Hãy dùng tab Nhập nhanh hoặc File JSON.`,
+        text: tr("Không thể tải từ URL ({0}). Hãy dùng tab Nhập nhanh hoặc File JSON.", err instanceof Error ? tr(err.message) : tr('Lỗi mạng / CORS')),
       });
     } finally {
       setIsSyncing(false);
@@ -146,13 +148,13 @@ export const MetaView: React.FC<MetaViewProps> = ({
       const total = applySnapshot(parsed, feedUrlInput);
       setSyncMessage({
         type: 'ok',
-        text: `Đã nhập ${parsed.combos.length} combo mới (Tổng: ${total}).`,
+        text: tr("Đã nhập {0} combo mới (Tổng: {1}).", parsed.combos.length, total),
       });
       setQuickTextInput('');
     } catch (err) {
       setSyncMessage({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Dữ liệu nhập chưa đúng.',
+        text: err instanceof Error ? tr(err.message) : tr("Dữ liệu nhập chưa đúng."),
       });
     }
   };
@@ -163,13 +165,13 @@ export const MetaView: React.FC<MetaViewProps> = ({
       const total = applySnapshot(validated, feedUrlInput);
       setSyncMessage({
         type: 'ok',
-        text: `Đã nhập ${validated.combos.length} combo Meta (Tổng: ${total}).`,
+        text: tr("Đã nhập {0} combo Meta (Tổng: {1}).", validated.combos.length, total),
       });
       setRawJsonInput('');
     } catch (err) {
       setSyncMessage({
         type: 'err',
-        text: err instanceof Error ? err.message : 'JSON không hợp lệ.',
+        text: err instanceof Error ? tr(err.message) : tr("JSON không hợp lệ."),
       });
     }
   };
@@ -183,12 +185,12 @@ export const MetaView: React.FC<MetaViewProps> = ({
       const total = applySnapshot(validated, feedUrlInput);
       setSyncMessage({
         type: 'ok',
-        text: `Đã import "${file.name}" (${validated.combos.length} combos, Tổng: ${total}).`,
+        text: tr("Đã import \"{0}\" ({1} combos, Tổng: {2}).", file.name, validated.combos.length, total),
       });
     } catch (err) {
       setSyncMessage({
         type: 'err',
-        text: err instanceof Error ? err.message : 'File JSON Meta không hợp lệ.',
+        text: err instanceof Error ? tr(err.message) : tr("File JSON Meta không hợp lệ."),
       });
     } finally {
       e.target.value = '';
@@ -215,7 +217,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
             Meta Beyblade X ({metaSnapshot.lastUpdated})
           </h1>
           <p className="font-editorial italic text-sm text-[#5D5A53] dark:text-[#9F998C]">
-            {metaSnapshot.sourceLabel} · Phiên bản {metaSnapshot.version} · {metaSnapshot.combos.length} combos
+            {tr(metaSnapshot.sourceLabel)}{' '}{tr("· Phiên bản")}{' '}{metaSnapshot.version} · {metaSnapshot.combos.length} combos
           </p>
         </div>
 
@@ -227,14 +229,14 @@ export const MetaView: React.FC<MetaViewProps> = ({
             className="btn-primary !min-h-[38px] !py-1.5 !px-3.5 !text-xs"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            Đồng bộ Meta mới nhất
+            {tr("Đồng bộ Meta mới nhất")}
           </button>
           <button
             type="button"
             onClick={() => setShowSyncPanel((v) => !v)}
             className="btn-secondary !min-h-[38px] !py-1.5 !px-3.5 !text-xs"
           >
-            {showSyncPanel ? 'Đóng bảng Import' : 'Import / Cập nhật riêng'}
+            {showSyncPanel ? tr("Đóng bảng Import") : tr("Import / Cập nhật riêng")}
           </button>
         </div>
       </div>
@@ -246,7 +248,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
             <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-0.5">
               {(
                 [
-                  { id: 'quick', label: 'Nhập nhanh' },
+                  { id: 'quick', label: tr("Nhập nhanh") },
                   { id: 'json', label: 'File / JSON' },
                   { id: 'url', label: 'URL Feed' },
                 ] as const
@@ -275,7 +277,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   onChange={() => setMergeMode('merge')}
                   className="accent-[#D6B25E]"
                 />
-                Gộp thêm
+                {tr("Gộp thêm")}
               </label>
               <label className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 cursor-pointer">
                 <input
@@ -285,7 +287,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   onChange={() => setMergeMode('replace')}
                   className="accent-[#D6B25E]"
                 />
-                Thay thế toàn bộ
+                {tr("Thay thế toàn bộ")}
               </label>
             </div>
           </div>
@@ -293,11 +295,11 @@ export const MetaView: React.FC<MetaViewProps> = ({
           {syncTab === 'quick' && (
             <div className="space-y-2.5">
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Dán mỗi dòng 1 combo theo mẫu{' '}
+                {tr("Dán mỗi dòng 1 combo theo mẫu")}{' '}
                 <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1C1B18] text-slate-800 dark:text-slate-200">
-                  Tên Combo | Tier | Hệ | Ghi chú
+                  {tr("Tên Combo | Tier | Hệ | Ghi chú")}
                 </code>{' '}
-                hoặc{' '}
+                {tr("hoặc")}{' '}
                 <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1C1B18] text-slate-800 dark:text-slate-200">
                   Impact Drake 9-60 Low Rush (S)
                 </code>
@@ -306,7 +308,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                 rows={4}
                 value={quickTextInput}
                 onChange={(e) => setQuickTextInput(e.target.value)}
-                placeholder={`Impact Drake 9-60 Low Rush | S | Attack | Cao su đánh văng rất mạnh\nMeteor Dragoon 9-60 Elevate (S)`}
+                placeholder={tr("Impact Drake 9-60 Low Rush | S | Attack | Cao su đánh văng rất mạnh\nMeteor Dragoon 9-60 Elevate (S)")}
                 className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] p-3 text-xs font-mono text-slate-800 dark:text-slate-200"
               />
               <button
@@ -315,7 +317,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                 onClick={handleApplyQuickText}
                 className="btn-primary !min-h-[36px] !text-xs"
               >
-                Import danh sách này
+                {tr("Import danh sách này")}
               </button>
             </div>
           )}
@@ -329,7 +331,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   className="btn-primary !min-h-[36px] !text-xs"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  Chọn file .json từ máy
+                  {tr("Chọn file .json từ máy")}
                 </button>
                 <input
                   ref={metaFileInputRef}
@@ -344,14 +346,14 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   className="btn-secondary !min-h-[36px] !text-xs"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Tải JSON mẫu
+                  {tr("Tải JSON mẫu")}
                 </button>
               </div>
               <textarea
                 rows={4}
                 value={rawJsonInput}
                 onChange={(e) => setRawJsonInput(e.target.value)}
-                placeholder='Hoặc dán JSON Meta vào đây: {"version": "2027.01", "combos": [...]}'
+                placeholder={tr("Hoặc dán JSON Meta vào đây: {\"version\": \"2027.01\", \"combos\": [...]}")}
                 className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] p-2.5 text-xs font-mono text-slate-800 dark:text-slate-200"
               />
               <button
@@ -360,7 +362,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                 onClick={handleApplyPastedJson}
                 className="btn-primary !min-h-[36px] !text-xs"
               >
-                Áp dụng JSON
+                {tr("Áp dụng JSON")}
               </button>
             </div>
           )}
@@ -368,7 +370,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
           {syncTab === 'url' && (
             <div className="space-y-2.5">
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Dùng URL HTTPS cùng website hoặc từ raw.githubusercontent.com. Giới hạn 2 MiB.
+                {tr("Dùng URL HTTPS cùng website hoặc từ raw.githubusercontent.com. Giới hạn 2 MiB.")}
               </p>
               <div className="flex gap-2">
                 <input
@@ -384,7 +386,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   onClick={handleFetchRemoteMeta}
                   className="btn-primary !min-h-[36px] !text-xs"
                 >
-                  {isSyncing ? 'Đang tải...' : 'Tải về'}
+                  {isSyncing ? tr("Đang tải...") : tr("Tải về")}
                 </button>
               </div>
             </div>
@@ -398,7 +400,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   : 'bg-rose-500/15 text-rose-700 border-rose-500/30 dark:text-rose-300'
               }`}
             >
-              {syncMessage.text}
+              {tr(syncMessage.text)}
             </div>
           )}
         </div>
@@ -414,11 +416,11 @@ export const MetaView: React.FC<MetaViewProps> = ({
             <div key={deck.id} className="panel p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                  {deck.title}
+                  {tr(deck.title)}
                 </h2>
                 <TierBadge tier={deck.tier} />
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400">{deck.description}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">{tr(deck.description)}</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {deckCombos.map((c) => {
                   const stock = availability(c);
@@ -434,7 +436,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                     >
                       <PartImage id={stock.blade?.id ?? info.thumbnailPartId ?? ''} name={c.bladeName} size="sm" />
                       {info.thumbnailCaption && (
-                        <span className="text-[10px] text-slate-400">{info.thumbnailCaption}</span>
+                        <span className="text-[10px] text-slate-400">{tr(info.thumbnailCaption)}</span>
                       )}
                       <div className="flex flex-wrap items-center justify-center gap-1">
                         <ConfigKindTag kind={info.configKind} />
@@ -448,7 +450,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                 })}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-[#2A2721]">
-                {deck.strategyNotes}
+                {tr(deck.strategyNotes)}
               </p>
             </div>
           );
@@ -469,7 +471,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
-              {t === 'ALL' ? 'Mọi Tier' : `Tier ${t}`}
+              {t === 'ALL' ? tr("Mọi Tier") : `Tier ${t}`}
             </button>
           ))}
         </div>
@@ -486,7 +488,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
-              {a === 'ALL' ? 'Mọi Hệ' : a}
+              {a === 'ALL' ? tr("Mọi Hệ") : a}
             </button>
           ))}
         </div>
@@ -503,12 +505,12 @@ export const MetaView: React.FC<MetaViewProps> = ({
           );
           const isSaved = savedComboNames.has(combo.name.toLowerCase());
           const statusText = stock.incompatible
-            ? 'Không tương thích'
+            ? tr("Không tương thích")
             : stock.available
-              ? 'Lắp được'
+              ? tr("Lắp được")
               : [
-                  stock.missing.length > 0 && `Thiếu ${stock.missing.join(', ')}`,
-                  stock.unknown.length > 0 && `Chưa rõ ${stock.unknown.join(', ')}`,
+                  stock.missing.length > 0 && tr("Thiếu {0}", stock.missing.join(', ')),
+                  stock.unknown.length > 0 && tr("Chưa rõ {0}", stock.unknown.map((part) => tr(part)).join(', ')),
                 ]
                   .filter(Boolean)
                   .join(' · ');
@@ -539,9 +541,9 @@ export const MetaView: React.FC<MetaViewProps> = ({
                     <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500 dark:text-slate-400">
                       <ArchetypeDot archetype={combo.archetype} />
                       <span>·</span>
-                      <span>{combo.spin === 'Left' ? 'Quay Trái' : 'Quay Phải'}</span>
+                      <span>{combo.spin === 'Left' ? tr("Quay Trái") : tr("Quay Phải")}</span>
                       <span>·</span>
-                      <span className="tabular-nums">{combo.metaSharePercent}% sử dụng</span>
+                      <span className="tabular-nums">{combo.metaSharePercent}{tr("% sử dụng")}</span>
                     </div>
                   </div>
 
@@ -557,11 +559,11 @@ export const MetaView: React.FC<MetaViewProps> = ({
                   >
                     {isSaved ? (
                       <>
-                        <Check className="w-3.5 h-3.5" /> Đã lưu
+                        <Check className="w-3.5 h-3.5" />{' '}{tr("Đã lưu")}
                       </>
                     ) : (
                       <>
-                        <BookmarkPlus className="w-3.5 h-3.5" /> Lưu Combo
+                        <BookmarkPlus className="w-3.5 h-3.5" />{' '}{tr("Lưu Combo")}
                       </>
                     )}
                   </button>
@@ -574,7 +576,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                       <PartImage id={stock.blade?.id ?? ''} name={combo.bladeName} size="sm" />
                       <div className="min-w-0">
                         <div className="text-[10px] text-slate-400">
-                          {info.thumbnailCaption ?? 'Blade'}
+                          {info.thumbnailCaption ? tr(info.thumbnailCaption) : 'Blade'}
                         </div>
                         <div className="font-semibold text-slate-900 dark:text-white truncate">
                           {combo.bladeName}
@@ -586,7 +588,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                       <div className="min-w-0">
                         <div className="text-[10px] text-slate-400">Ratchet</div>
                         <div className="font-semibold text-slate-900 dark:text-white truncate">
-                          {combo.ratchetName || 'Liền Blade'}
+                          {combo.ratchetName || tr("Liền Blade")}
                         </div>
                       </div>
                     </div>
@@ -595,7 +597,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
                       <div className="min-w-0">
                         <div className="text-[10px] text-slate-400">Bit</div>
                         <div className="font-semibold text-slate-900 dark:text-white truncate">
-                          {combo.bitName || 'Liền Ratchet'}
+                          {combo.bitName || tr("Liền Ratchet")}
                         </div>
                       </div>
                     </div>
@@ -606,21 +608,21 @@ export const MetaView: React.FC<MetaViewProps> = ({
 
                 <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                   <span className="font-semibold text-slate-900 dark:text-white">
-                    Cách vận hành:{' '}
+                    {tr("Cách vận hành:")}{' '}
                   </span>
-                  {combo.winCondition}
+                  {tr(combo.winCondition)}
                 </p>
 
                 <div className="text-xs text-slate-500 dark:text-slate-400">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
-                    Khắc chế:{' '}
+                    {tr("Khắc chế:")}{' '}
                   </span>
-                  {combo.counters.join(' · ')}
+                  {combo.counters.map((counter) => tr(counter)).join(' · ')}
                 </div>
               </div>
 
               <div className="pt-2.5 border-t border-slate-200 dark:border-[#2A2721] text-xs text-slate-500 dark:text-slate-400 flex flex-wrap justify-between gap-2">
-                <span>{combo.recommendedLaunch}</span>
+                <span>{tr(combo.recommendedLaunch)}</span>
                 <span className="font-medium text-slate-700 dark:text-slate-300">
                   {combo.recommendedStadium}
                 </span>

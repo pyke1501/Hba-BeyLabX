@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/Language';
 import { useState } from 'react';
 import { PART_IMAGES } from '../data/partImages';
 
@@ -42,6 +43,7 @@ function PartThumbnail({
   size: PartImageSize;
   shape: 'square' | 'circle';
 }) {
+  const { t: tr } = useLanguage();
   const [failed, setFailed] = useState(false);
   const { box, dim } = FRAME_CLASSES[size];
   const frameClass =
@@ -65,7 +67,7 @@ function PartThumbnail({
         />
       ) : (
         <span className="text-center text-[10px] leading-tight text-slate-500 dark:text-slate-400">
-          Chưa có ảnh
+          {tr("Chưa có ảnh")}
         </span>
       )}
     </span>

@@ -33,7 +33,8 @@
 Họa tiết trống đồng hiển thị ở cả chế độ sáng và tối trên nền trang, khối **Hồ sơ thi đấu Beyblade X** và khung xem trước combo. Lớp chuyển màu trong từng khung hòa vào màu nền để chữ dễ đọc.
 
 - **React 18** + **TypeScript 5.6** (`strict: true`) + **Vite 6**
-- **Tailwind CSS v4** với giao diện **HBA Lookbook 2026** (nền đen than `#0C0C0C` / `#151515`, vàng đồng `#D6B25E` / `#F0D68C` chữ đen trên nút vàng, kem giấy `#F2EEE5` / `#E7E1D4` cho bảng thông số & chi tiết, tùy chọn sáng/tối), font `Dela Gothic One` cục bộ (`public/fonts/DelaGothicOne.ttf`) + `Segoe UI` + `Cambria`/`Georgia`, thanh điều hướng dưới 5 mục trên điện thoại (`390px`) và thanh điều hướng trên ở desktop.
+- **Tailwind CSS v4** với giao diện **HBA Lookbook 2026** (đen than, vàng đồng và kem giấy, có chế độ sáng/tối). Tiêu đề và lời dẫn dùng [Be Vietnam Pro](https://fontsource.org/fonts/be-vietnam-pro) đóng gói cục bộ, gồm cả bộ ký tự tiếng Việt. Nút, biểu mẫu và bảng điểm dùng Segoe UI hoặc font sans của hệ thống. Thanh điều hướng nằm dưới trên điện thoại và trên ở desktop.
+- Nút **VI / EN** cạnh nút sáng/tối đổi ngôn ngữ giao diện và phần hướng dẫn Meta tích hợp. Ứng dụng nhớ lựa chọn trên thiết bị và giữ nguyên nội dung bạn tự nhập.
 - **Lucide React** + khung ảnh dùng chung [`PartImage`](src/components/PartImage.tsx) căn giữa giữ đúng tỉ lệ (`object-contain`).
 - **Vitest 5** cho kiểm tra luồng dữ liệu, giới hạn dữ liệu nhập và ảnh catalogue.
 

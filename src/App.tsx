@@ -1,3 +1,4 @@
+import { useLanguage } from './i18n/Language';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Compass, Home, Moon, PackageCheck, Sun, Swords, Wrench } from 'lucide-react';
 import { BuilderView } from './components/BuilderView';
@@ -33,6 +34,7 @@ import {
 type NavTab = 'dashboard' | 'builder' | 'matches' | 'meta' | 'inventory';
 
 export const App: React.FC = () => {
+  const { language, toggleLanguage, t: tr } = useLanguage();
   const [state, setState] = useState<AppPersistedState | null>(null);
   const [ownedOnly, setOwnedOnly] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
@@ -75,7 +77,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (state)
       void saveAppState(state).catch(() =>
-        setToast('Chưa lưu được dữ liệu trên thiết bị. Hãy xuất bản sao lưu.'),
+        setToast("Chưa lưu được dữ liệu trên thiết bị. Hãy xuất bản sao lưu."),
       );
   }, [state]);
 
@@ -141,7 +143,7 @@ export const App: React.FC = () => {
   if (!state) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-500 dark:text-slate-400 text-sm">
-        Đang tải dữ liệu BeyLab X...
+        {tr("Đang tải dữ liệu BeyLab X...")}
       </div>
     );
   }
@@ -158,7 +160,7 @@ export const App: React.FC = () => {
       matchDraft: undefined,
       matches: [match, ...prev.matches],
     }));
-    showToast(`Đã lưu trận đấu (${match.myScore} – ${match.opponentScore}).`);
+    showToast(tr("Đã lưu trận đấu ({0} – {1}).", match.myScore, match.opponentScore));
   };
 
   const handleDeleteMatch = (matchId: string) => {
@@ -166,7 +168,7 @@ export const App: React.FC = () => {
       ...prev,
       matches: prev.matches.filter((m) => m.id !== matchId),
     }));
-    showToast('Đã xóa trận đấu.');
+    showToast(tr("Đã xóa trận đấu."));
   };
 
   const handleSaveMetaCombo = (metaCombo: MetaComboEntry) => {
@@ -198,7 +200,7 @@ export const App: React.FC = () => {
       ...prev,
       combos: [newCombo, ...prev.combos],
     }));
-    showToast(`Đã lưu "${metaCombo.name}" vào danh sách combo.`);
+    showToast(tr("Đã lưu \"{0}\" vào danh sách combo.", metaCombo.name));
   };
 
   const handleUpdateMetaSnapshot = (snapshot: MetaSnapshot, feedUrl?: string) => {
@@ -207,7 +209,7 @@ export const App: React.FC = () => {
       metaSnapshot: snapshot,
       metaFeedUrl: feedUrl !== undefined ? feedUrl : prev.metaFeedUrl,
     }));
-    showToast(`Đã cập nhật Meta ${snapshot.version}.`);
+    showToast(tr("Đã cập nhật Meta {0}.", snapshot.version));
   };
 
   const handleAddCombo = (combo: BeyCombo) => {
@@ -215,13 +217,13 @@ export const App: React.FC = () => {
       ...prev,
       combos: [combo, ...prev.combos],
     }));
-    showToast(`Đã lưu combo "${combo.name}".`);
+    showToast(tr("Đã lưu combo \"{0}\".", combo.name));
   };
 
   const handleDeleteCombo = (id: string) => {
     if (
       state.decks.some((d) => d.comboIds.includes(id)) &&
-      !window.confirm('Xóa combo và các deck đang sử dụng combo này?')
+      !window.confirm(tr("Xóa combo và các deck đang sử dụng combo này?"))
     )
       return;
     updateState((prev) => ({
@@ -237,7 +239,7 @@ export const App: React.FC = () => {
         ),
       })),
     }));
-    showToast('Đã xóa combo.');
+    showToast(tr("Đã xóa combo."));
   };
 
   const handleAddDeck = (deck: Deck3on3) => {
@@ -245,7 +247,7 @@ export const App: React.FC = () => {
       ...prev,
       decks: [deck, ...prev.decks],
     }));
-    showToast(`Đã lưu Deck "${deck.name}".`);
+    showToast(tr("Đã lưu Deck \"{0}\".", deck.name));
   };
 
   const handleDeleteDeck = (id: string) => {
@@ -298,11 +300,11 @@ export const App: React.FC = () => {
   };
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: 'Trang chủ', icon: <Home className="w-4 h-4" /> },
-    { id: 'builder', label: 'Lắp combo', icon: <Wrench className="w-4 h-4" /> },
-    { id: 'matches', label: 'Ghi trận', icon: <Swords className="w-4 h-4" /> },
+    { id: 'dashboard', label: tr("Trang chủ"), icon: <Home className="w-4 h-4" /> },
+    { id: 'builder', label: tr("Lắp combo"), icon: <Wrench className="w-4 h-4" /> },
+    { id: 'matches', label: tr("Ghi trận"), icon: <Swords className="w-4 h-4" /> },
     { id: 'meta', label: 'Meta', icon: <Compass className="w-4 h-4" /> },
-    { id: 'inventory', label: 'Kho', icon: <PackageCheck className="w-4 h-4" /> },
+    { id: 'inventory', label: tr('Kho'), icon: <PackageCheck className="w-4 h-4" /> },
   ];
 
   return (
@@ -324,13 +326,13 @@ export const App: React.FC = () => {
               height={36}
               className="w-9 h-9 rounded border border-[#D6B25E]/45 bg-[#0C0C0C] object-contain shrink-0"
             />
-            <span className="font-display text-[#D6B25E] text-base tracking-wide">
+            <span className="font-display text-[#D6B25E] text-xl leading-none">
               HBA BeyLab X
             </span>
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+          <nav className="hidden md:flex items-center gap-1" aria-label={tr("Điều hướng chính")}>
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -352,16 +354,28 @@ export const App: React.FC = () => {
             })}
           </nav>
 
-          {/* Theme Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsDark((d) => !d)}
-            className="p-2 rounded border border-[#2B2822] text-[#A9A295] hover:text-[#F0D68C] hover:border-[#D6B25E]/60 hover:bg-[#151515] transition cursor-pointer"
-            title={isDark ? 'Chuyển sang nền Kem Giấy Sáng' : 'Chuyển sang nền Đen Than Tối'}
-            aria-label="Đổi giao diện Sáng/Tối"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              className="rounded border border-[#2B2822] px-2 py-2 text-xs font-semibold text-[#ECE8DE] hover:border-[#D6B25E]/60 hover:text-[#F0D68C]"
+              aria-label={tr('Đổi ngôn ngữ sang tiếng Anh')}
+              title={tr('Đổi ngôn ngữ sang tiếng Anh')}
+            >
+              <span lang="vi" className={language === 'vi' ? 'text-[#F0D68C]' : 'text-[#A9A295]'}>VI</span>
+              <span aria-hidden="true" className="mx-1 text-[#A9A295]">/</span>
+              <span lang="en" className={language === 'en' ? 'text-[#F0D68C]' : 'text-[#A9A295]'}>EN</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsDark((d) => !d)}
+              className="p-2 rounded border border-[#2B2822] text-[#A9A295] hover:text-[#F0D68C] hover:border-[#D6B25E]/60 hover:bg-[#151515] transition cursor-pointer"
+              title={isDark ? tr("Chuyển sang nền Kem Giấy Sáng") : tr("Chuyển sang nền Đen Than Tối")}
+              aria-label={tr("Đổi giao diện Sáng/Tối")}
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -487,7 +501,7 @@ export const App: React.FC = () => {
 
       {/* Mobile Bottom Nav */}
       <nav
-        aria-label="Điều hướng di động"
+        aria-label={tr("Điều hướng di động")}
         className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#262626] bg-[#0C0C0C]/95 backdrop-blur-md grid grid-cols-5"
       >
         {navItems.map((item) => {
@@ -517,7 +531,7 @@ export const App: React.FC = () => {
           role="status"
           className="fixed bottom-20 md:bottom-6 right-4 z-40 rounded border border-[#D6B25E]/60 bg-[#151515] text-[#ECE8DE] px-4 py-2.5 shadow-xl text-xs font-medium"
         >
-          {toast}
+          {tr(toast)}
         </div>
       )}
     </div>
