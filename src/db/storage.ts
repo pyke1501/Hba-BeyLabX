@@ -1,4 +1,5 @@
 import { inspectAssembly } from '../engine/assembly';
+import { assertTextLimit, BACKUP_INPUT_LIMIT, META_INPUT_LIMIT } from './inputLimits';
 import { LATEST_META_SNAPSHOT } from '../data/meta';
 import { BIT_PARTS, BLADE_PARTS, RATCHET_PARTS, matchesPart, catalogueById, CX_LOCK_CHIPS, CX_ASSIST_BLADES, CX_OVER_BLADES } from '../data/parts';
 import { SEED_COMBOS, SEED_DECKS, SEED_MATCHES } from '../data/seed';
@@ -268,6 +269,7 @@ const metaCombo = (v: unknown) =>
   Number.isFinite(v.metaSharePercent);
 
 export function parseImportJson(rawJson: string): AppPersistedState {
+  assertTextLimit(rawJson, BACKUP_INPUT_LIMIT);
   const parsed: unknown = JSON.parse(rawJson);
   const invalid = () => new Error('Tệp sao lưu BeyLab X không hợp lệ.');
   if (!object(parsed)) throw invalid();
@@ -308,12 +310,17 @@ export function parseImportJson(rawJson: string): AppPersistedState {
       (key !== 'customBlades' || textFields(v,['line','spin','archetype'])) &&
       (key !== 'customBits' || textFields(v,['shortCode','archetype'])))) throw invalid();
   }
-  const metaSnapshot = validateMetaSnapshotJson(JSON.stringify(data.metaSnapshot));
+  const metaSnapshot = validateMetaSnapshot(data.metaSnapshot);
   return mergeWithDefaults({ ...data, metaSnapshot });
 }
 
 export function validateMetaSnapshotJson(rawJson: string): MetaSnapshot {
-  const parsed = JSON.parse(rawJson) as Partial<MetaSnapshot>;
+  assertTextLimit(rawJson, META_INPUT_LIMIT);
+  return validateMetaSnapshot(JSON.parse(rawJson));
+}
+
+function validateMetaSnapshot(input: unknown): MetaSnapshot {
+  const parsed = input as Partial<MetaSnapshot>;
   if (
     !object(parsed) ||
     !Array.isArray(parsed.combos) ||
@@ -341,6 +348,7 @@ export function validateMetaSnapshotJson(rawJson: string): MetaSnapshot {
 }
 
 export function parseQuickMetaText(rawText: string): MetaSnapshot {
+  assertTextLimit(rawText, META_INPUT_LIMIT);
   const lines = rawText
     .split(/\r?\n/)
     .map((l) => l.trim())

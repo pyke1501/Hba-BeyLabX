@@ -9,6 +9,7 @@ import {
   searchPart,
 } from '../data/parts';
 import { AppPersistedState, createExportJson, parseImportJson } from '../db/storage';
+import { BACKUP_INPUT_LIMIT, readInputFile } from '../db/inputLimits';
 import {
   BeyArchetype,
   BeyLine,
@@ -19,6 +20,8 @@ import {
   UserInventory,
 } from '../types/beyblade';
 import { LineTag, TierBadge } from './Badges';
+import { describeComboAssembly } from '../engine/assembly';
+import { MetaComboEntry } from '../types/beyblade';
 import { PartImage } from './PartImage';
 
 interface InventoryDataViewProps {
@@ -93,12 +96,13 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const text = await file.text();
+      const text = await readInputFile(file, BACKUP_INPUT_LIMIT);
       const restored = parseImportJson(text);
       onImportState(restored);
       setStatusMsg('Khôi phục dữ liệu thành công.');
-    } catch {
-      setStatusMsg('File JSON không hợp lệ.');
+    } catch (error) {
+      setStatusMsg(error instanceof SyntaxError ? 'File JSON không hợp lệ.' :
+        error instanceof Error ? error.message : 'Không thể đọc tệp sao lưu.');
     } finally {
       e.target.value = '';
     }
@@ -172,60 +176,36 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
     return null;
   };
 
-  const renderReleaseDetails = (id: string) => {
-    const row = catalogueById.get(id);
-    if (!row || (!row.releases?.length && !row.dataUrl)) return null;
+  const combosByPart = React.useMemo(() => {
+    const grouped = new Map<string, MetaComboEntry[]>();
+    for (const combo of state.metaSnapshot.combos) {
+      const { orderedParts } = describeComboAssembly(combo, { blades, ratchets, bits }, inventory);
+      for (const { id } of orderedParts) {
+        if (!id) continue;
+        const entries = grouped.get(id);
+        if (entries) entries.push(combo);
+        else grouped.set(id, [combo]);
+      }
+    }
+    return grouped;
+  }, [state.metaSnapshot.combos, blades, ratchets, bits, inventory]);
+
+  const renderMetaDetails = (id: string) => {
+    const combos = combosByPart.get(id);
+    if (!combos?.length) return null;
     return (
-      <details
-        className="w-full pt-1.5 border-t border-[#D5CCB9] dark:border-[#2A2721] text-[11px]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <summary className="cursor-pointer select-none font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:text-[#F0D68C]">
-          Chi tiết phát hành ({row.releases?.length ?? 0}) & nguồn
+      <details onClick={event => event.stopPropagation()} className="w-full pt-1.5 border-t border-[#D5CCB9] dark:border-[#2A2721] text-[11px]">
+        <summary className="cursor-pointer select-none font-semibold text-[#8A6A22] dark:text-[#D6B25E]">
+          Combo Meta ({combos.length})
         </summary>
-        <div className="mt-1.5 space-y-1 paper-inset">
-          {row.releases?.slice(0, 4).map((rel) => (
-            <div key={rel.id} className="leading-snug text-[#1D1B17]">
-              <span className="font-semibold">{rel.name}</span>
-              {rel.date && <span className="text-[#5D5A53]"> · {rel.date}</span>}
-              {rel.url && (
-                <>
-                  {' · '}
-                  <a
-                    href={rel.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#8A6A22] font-semibold underline"
-                  >
-                    Nguồn
-                  </a>
-                </>
-              )}
-            </div>
+        <ul className="mt-1.5 space-y-1 paper-inset">
+          {combos.map(combo => (
+            <li key={combo.id} className="leading-snug text-[#1D1B17]">
+              <span className="font-semibold">{combo.name}</span>
+              {combo.updatedAt && <time className="text-[#5D5A53]" dateTime={combo.updatedAt}> · {combo.updatedAt}</time>}
+            </li>
           ))}
-          {(row.releases?.length ?? 0) > 4 && (
-            <div className="text-[10px] text-[#5D5A53]">
-              Và {(row.releases?.length ?? 0) - 4} đợt phát hành khác
-            </div>
-          )}
-          {row.weightSource && (
-            <div className="text-[10px] text-[#5D5A53]">
-              Nguồn cân nặng: {row.weightSource}
-            </div>
-          )}
-          {row.dataUrl && (
-            <div>
-              <a
-                href={row.dataUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[10px] text-[#8A6A22] font-semibold underline"
-              >
-                Dữ liệu catalogue gốc
-              </a>
-            </div>
-          )}
-        </div>
+        </ul>
       </details>
     );
   };
@@ -331,7 +311,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                     </label>
                   </div>
                 </div>
-                {renderReleaseDetails(p.id)}
+                {renderMetaDetails(p.id)}
               </div>
             );
           })}
@@ -351,14 +331,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
             Tìm nhanh theo tên hoặc ký hiệu, đánh dấu sở hữu và sao lưu dữ liệu IndexedDB / JSON
           </p>
         </div>
-        <a
-          href={import.meta.env.BASE_URL + 'part-image-credits.md'}
-          className="text-xs font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:text-[#F0D68C] underline"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Nguồn ảnh linh kiện
-        </a>
+
       </div>
 
       {statusMsg && (
@@ -510,7 +483,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                         </span>
                       </div>
                     </button>
-                    {renderReleaseDetails(b.id)}
+                    {renderMetaDetails(b.id)}
                   </div>
                 );
               })}
@@ -588,7 +561,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                         {owned && <Check className="w-3.5 h-3.5" />}
                       </span>
                     </button>
-                    {renderReleaseDetails(r.id)}
+                    {renderMetaDetails(r.id)}
                   </div>
                 );
               })}
@@ -650,7 +623,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                         {owned && <Check className="w-3.5 h-3.5" />}
                       </span>
                     </button>
-                    {renderReleaseDetails(b.id)}
+                    {renderMetaDetails(b.id)}
                   </div>
                 );
               })}

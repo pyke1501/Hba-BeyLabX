@@ -83,11 +83,6 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  display: none;
-}
-
-.dark .trong-dong-backdrop {
-  display: block;
 }
 
 .trong-dong-backdrop::before {
@@ -98,6 +93,10 @@
   background-repeat: no-repeat;
   background-position: center center;
   background-size: min(95vw, 600px);
+  opacity: 0.20;
+}
+
+.dark .trong-dong-backdrop::before {
   opacity: 0.16;
 }
 
@@ -108,22 +107,25 @@
   background: radial-gradient(
     circle at 50% 50%,
     transparent 45%,
-    rgba(12, 12, 12, 0.55) 100%
+    color-mix(in srgb, var(--bg-canvas) 55%, transparent) 100%
   );
 }
 
 @media (min-width: 768px) {
   .trong-dong-backdrop::before {
-    background-position: center center;
     background-size: min(76vw, 920px);
-    opacity: 0.2;
+    opacity: 0.25;
+  }
+
+  .dark .trong-dong-backdrop::before {
+    opacity: 0.20;
   }
 
   .trong-dong-backdrop::after {
     background: radial-gradient(
       circle at 50% 50%,
       transparent 48%,
-      rgba(12, 12, 12, 0.5) 100%
+      color-mix(in srgb, var(--bg-canvas) 50%, transparent) 100%
     );
   }
 }
@@ -173,7 +175,7 @@
     background-repeat: no-repeat;
     background-position: center 45%;
     background-size: 320px;
-    opacity: 0;
+    opacity: 0.16;
     pointer-events: none;
     z-index: 0;
   }
@@ -183,24 +185,21 @@
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(21, 21, 21, 0.94) 0%,
-      rgba(21, 21, 21, 0.78) 65%,
-      rgba(21, 21, 21, 0.55) 100%
+      color-mix(in srgb, var(--bg-surface) 94%, transparent) 0%,
+      color-mix(in srgb, var(--bg-surface) 78%, transparent) 65%,
+      color-mix(in srgb, var(--bg-surface) 55%, transparent) 100%
     );
-    opacity: 0;
     pointer-events: none;
     z-index: 0;
   }
   .dark .lookbook-rings::before {
     opacity: 0.1;
   }
-  .dark .lookbook-rings::after {
-    opacity: 1;
-  }
   @media (min-width: 768px) {
     .lookbook-rings::before {
       background-position: right -70px center;
       background-size: 420px;
+      opacity: 0.20;
     }
     .dark .lookbook-rings::before {
       opacity: 0.14;
@@ -208,9 +207,9 @@
     .lookbook-rings::after {
       background: linear-gradient(
         90deg,
-        rgba(21, 21, 21, 0.92) 0%,
-        rgba(21, 21, 21, 0.85) 52%,
-        rgba(21, 21, 21, 0.2) 100%
+        color-mix(in srgb, var(--bg-surface) 92%, transparent) 0%,
+        color-mix(in srgb, var(--bg-surface) 85%, transparent) 52%,
+        color-mix(in srgb, var(--bg-surface) 20%, transparent) 100%
       );
     }
   }

@@ -24,19 +24,21 @@
   - Hỗ trợ 3 cách tự cập nhật Meta: **Nhập nhanh dạng chữ**, **Import file/dán JSON**, hoặc **Fetch từ JSON URL / `/meta-latest.json`**.
 - **Kho linh kiện & Sao lưu dữ liệu (`InventoryDataView`)**
   - Hiển thị toàn bộ **289 linh kiện** từ catalogue với **7 bộ lọc**: `Tất cả`, `Blades`, `Assist Blade (19)`, `Over Blade (8)`, `Lock Chip (30)`, `Ratchets`, `Bits`.
-  - Tìm kiếm theo tên, bí danh hoặc ký hiệu (`shortCode`, vd: `H`, `B`, `W`, `I`), xem khối lượng (`Chưa có số đo` khi thiếu), độ tương thích, đợt phát hành/nguồn gốc, đánh dấu sở hữu 1 chạm hoặc nhập số lượng CX, thêm Blade tùy chỉnh và Export/Import JSON sao lưu offline qua **IndexedDB** (`localStorage` fallback).
+  - Tìm kiếm theo tên, bí danh hoặc ký hiệu (`shortCode`, vd: `H`, `B`, `W`, `I`), xem khối lượng (`Chưa có số đo` khi thiếu), độ tương thích, combo Meta dùng linh kiện và ngày cập nhật của từng combo, đánh dấu sở hữu 1 chạm hoặc nhập số lượng CX, thêm Blade tùy chỉnh và Export/Import JSON sao lưu offline qua **IndexedDB** (`localStorage` fallback).
 
 ## Công nghệ & Giao diện
+
+Họa tiết trống đồng hiển thị ở cả chế độ sáng và tối trên nền trang, khối **Hồ sơ thi đấu Beyblade X** và khung xem trước combo. Lớp chuyển màu trong từng khung hòa vào màu nền để chữ dễ đọc.
 
 - **React 18** + **TypeScript 5.6** (`strict: true`) + **Vite 6**
 - **Tailwind CSS v4** với giao diện **HBA Lookbook 2026** (nền đen than `#0C0C0C` / `#151515`, vàng đồng `#D6B25E` / `#F0D68C` chữ đen trên nút vàng, kem giấy `#F2EEE5` / `#E7E1D4` cho bảng thông số & chi tiết, tùy chọn sáng/tối), font `Dela Gothic One` cục bộ (`public/fonts/DelaGothicOne.ttf`) + `Segoe UI` + `Cambria`/`Georgia`, thanh điều hướng dưới 5 mục trên điện thoại (`390px`) và thanh điều hướng trên ở desktop.
 - **Lucide React** + khung ảnh dùng chung [`PartImage`](src/components/PartImage.tsx) căn giữa giữ đúng tỉ lệ (`object-contain`).
-- **Vitest 2** (`benchmark.test.ts`, `storage.test.ts`, `upgrades.test.ts`, `partImages.test.ts`).
+- **Vitest 5** cho kiểm tra luồng dữ liệu, giới hạn dữ liệu nhập và ảnh catalogue.
 
 ## Cài đặt & Chạy local
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -47,6 +49,12 @@ npm test      # Chạy toàn bộ unit & asset tests (Vitest)
 npm run build # Kiểm tra TypeScript (tsc -b) và build production vào dist/
 npm run preview
 ```
+
+## Deploy trên Cloudflare Workers
+
+Dùng Node.js 24, chạy `npm ci`, `npm test` và `npm run build`. Cấu hình `wrangler.jsonc` trỏ Worker `hba-beylabx` đến thư mục tĩnh `dist/`. Vite sao chép `public/_headers` sang `dist/_headers` để Cloudflare áp dụng CSP, HSTS và các header bảo vệ trình duyệt. Khi dùng tên miền riêng, bật chuyển hướng HTTP sang HTTPS trong Cloudflare. [Cloudflare Static Assets Headers](https://developers.cloudflare.com/workers/static-assets/headers/)
+
+Feed Meta chỉ nhận URL HTTPS cùng website hoặc từ `raw.githubusercontent.com`. Lần tải có giới hạn 10 giây và 2 MiB. Có thể nhập JSON từ nguồn khác qua tệp hoặc dán nội dung. Giới hạn Meta là 2 MiB và backup Kho là 25 MiB. Trước khi phát hành, kiểm tra header trên URL preview, ảnh, đồng bộ Meta và xuất/nhập backup.
 
 ## Cấu trúc thư mục
 

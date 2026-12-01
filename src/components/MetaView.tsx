@@ -3,6 +3,7 @@ import { BookmarkPlus, Check, Download, RefreshCw, Upload } from 'lucide-react';
 import { LATEST_META_SNAPSHOT } from '../data/meta';
 import { BIT_PARTS, BLADE_PARTS, RATCHET_PARTS } from '../data/parts';
 import { DEFAULT_INVENTORY, parseQuickMetaText, validateMetaSnapshotJson } from '../db/storage';
+import { allowedMetaFeed, fetchMetaText, META_INPUT_LIMIT, readInputFile } from '../db/inputLimits';
 import { describeComboAssembly, inspectAssembly } from '../engine/assembly';
 import {
   BeyArchetype,
@@ -82,17 +83,14 @@ export const MetaView: React.FC<MetaViewProps> = ({
     setIsSyncing(true);
     setSyncMessage(null);
     try {
-      const res = await fetch('/meta-latest.json', { cache: 'no-store' });
-      if (res.ok) {
-        const text = await res.text();
-        const validated = validateMetaSnapshotJson(text);
-        onUpdateMetaSnapshot(validated, feedUrlInput);
-        setSyncMessage({
-          type: 'ok',
-          text: `Đã đồng bộ Meta mới nhất ${validated.version} (${validated.combos.length} combos).`,
-        });
-        return;
-      }
+      const url = new URL(import.meta.env.BASE_URL + 'meta-latest.json', window.location.href);
+      const validated = validateMetaSnapshotJson(await fetchMetaText(url));
+      onUpdateMetaSnapshot(validated, feedUrlInput);
+      setSyncMessage({
+        type: 'ok',
+        text: `Đã đồng bộ Meta mới nhất ${validated.version} (${validated.combos.length} combos).`,
+      });
+      return;
     } catch {
       // Fallback to bundled snapshot
     } finally {
@@ -113,11 +111,10 @@ export const MetaView: React.FC<MetaViewProps> = ({
     setIsSyncing(true);
     setSyncMessage(null);
     try {
-      const res = await fetch(feedUrlInput.trim());
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
+      const url = allowedMetaFeed(feedUrlInput, window.location.origin);
+      const text = await fetchMetaText(url);
       const validated = validateMetaSnapshotJson(text);
-      const count = applySnapshot(validated, feedUrlInput.trim());
+      const count = applySnapshot(validated, url.href);
       setSyncMessage({
         type: 'ok',
         text: `Đã cập nhật Meta từ URL (${count} combos).`,
@@ -170,7 +167,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const text = await file.text();
+      const text = await readInputFile(file, META_INPUT_LIMIT);
       const validated = validateMetaSnapshotJson(text);
       const total = applySnapshot(validated, feedUrlInput);
       setSyncMessage({
@@ -360,7 +357,7 @@ export const MetaView: React.FC<MetaViewProps> = ({
           {syncTab === 'url' && (
             <div className="space-y-2.5">
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Nhập đường dẫn file JSON Meta (GitHub Raw URL hoặc server có bật CORS).
+                Dùng URL HTTPS cùng website hoặc từ raw.githubusercontent.com. Giới hạn 2 MiB.
               </p>
               <div className="flex gap-2">
                 <input
