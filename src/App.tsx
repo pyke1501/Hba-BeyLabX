@@ -319,14 +319,9 @@ export const App: React.FC = () => {
               height={36}
               className="w-9 h-9 rounded border border-[#D6B25E]/45 bg-[#0C0C0C] object-contain shrink-0"
             />
-            <div className="flex items-baseline gap-2.5">
-              <span className="font-display text-[#D6B25E] text-base tracking-wide">
-                HBA BeyLab X
-              </span>
-              <span className="hidden sm:inline text-[11px] uppercase tracking-[0.18em] text-[#8B867B] tabular-nums">
-                Meta {state.metaSnapshot.version}
-              </span>
-            </div>
+            <span className="font-display text-[#D6B25E] text-base tracking-wide">
+              HBA BeyLab X
+            </span>
           </button>
 
           {/* Desktop Navigation */}
