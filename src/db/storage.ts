@@ -1,9 +1,15 @@
 import { inspectAssembly } from '../engine/assembly';
+import { assertTextLimit, BACKUP_INPUT_LIMIT, META_INPUT_LIMIT } from './inputLimits';
 import { LATEST_META_SNAPSHOT } from '../data/meta';
 import { BIT_PARTS, BLADE_PARTS, RATCHET_PARTS, matchesPart, catalogueById, CX_LOCK_CHIPS, CX_ASSIST_BLADES, CX_OVER_BLADES } from '../data/parts';
 import { SEED_COMBOS, SEED_DECKS, SEED_MATCHES } from '../data/seed';
+import { STADIUM_LABELS } from '../data/stadiums';
+import { FINISH_POINTS, scoreRounds } from '../engine/benchmark';
 import {
   FieldDraft,
+  FinishType,
+  MatchDraft,
+  MatchRound,
   BeyArchetype,
   BeyCombo,
   BitPart,
@@ -22,7 +28,10 @@ const DB_VERSION = 1;
 const STORE_KV = 'kv_store';
 
 export interface AppPersistedState {
+  cloudRevision?: number;
+  cloudDirty?: boolean;
   fieldDraft?: FieldDraft;
+  matchDraft?: MatchDraft;
   combos: BeyCombo[];
   matches: MatchRecord[];
   decks: Deck3on3[];
@@ -48,6 +57,13 @@ export const DEFAULT_INVENTORY: UserInventory = {
 
 export function createDefaultState(): AppPersistedState {
   return mergeWithDefaults({});
+}
+
+export function createAccountState(): AppPersistedState {
+  return {
+    ...createDefaultState(), combos: [], matches: [], decks: [],
+    inventory: { ownedBladeIds: [], ownedRatchetIds: [], ownedBitIds: [], cxQuantities: {} },
+  };
 }
 
 function seedState(): AppPersistedState {
@@ -84,11 +100,11 @@ function openDb(): Promise<IDBDatabase> {
 
 const STATE_KEY = 'beylab_x_state_v1';
 
-const FALLBACK_KEY = STATE_KEY + '_pending';
-
-export async function loadAppState(): Promise<AppPersistedState> {
+export async function loadAppState(accountId?: string): Promise<AppPersistedState> {
+  const key = accountId ? `${STATE_KEY}:account:${accountId}` : STATE_KEY;
+  const fallbackKey = key + '_pending';
   try {
-    const pending = localStorage.getItem(FALLBACK_KEY);
+    const pending = localStorage.getItem(fallbackKey);
     if (pending) return mergeWithDefaults(JSON.parse(pending));
   } catch {
     // IndexedDB may still contain a readable copy.
@@ -98,7 +114,7 @@ export async function loadAppState(): Promise<AppPersistedState> {
     const result = await new Promise<AppPersistedState | undefined>((resolve, reject) => {
       const tx = db.transaction(STORE_KV, 'readonly');
       const store = tx.objectStore(STORE_KV);
-      const req = store.get(STATE_KEY);
+      const req = store.get(key);
       req.onsuccess = () => resolve(req.result as AppPersistedState | undefined);
       req.onerror = () => reject(req.error);
     });
@@ -110,22 +126,24 @@ export async function loadAppState(): Promise<AppPersistedState> {
     // The browser may restrict access to IndexedDB.
   }
   try {
-    const raw = localStorage.getItem(STATE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) return mergeWithDefaults(JSON.parse(raw));
   } catch {
     // Start with the bundled data when no readable backup is available.
   }
-  return createDefaultState();
+  return accountId ? createAccountState() : createDefaultState();
 }
 
 let pendingSave = Promise.resolve();
-export function saveAppState(state: AppPersistedState): Promise<void> {
-  const next = pendingSave.then(() => persistState(state));
+export function saveAppState(state: AppPersistedState, accountId?: string): Promise<void> {
+  const key = accountId ? `${STATE_KEY}:account:${accountId}` : STATE_KEY;
+  const next = pendingSave.then(() => persistState(state, key));
   pendingSave = next.catch(() => undefined);
   return next;
 }
 
-async function persistState(state: AppPersistedState) {
+async function persistState(state: AppPersistedState, key: string) {
+  const fallbackKey = key + '_pending';
   try {
     const db = await openDb();
     try {
@@ -133,20 +151,28 @@ async function persistState(state: AppPersistedState) {
         const tx = db.transaction(STORE_KV, 'readwrite');
         tx.oncomplete = () => resolve();
         tx.onabort = () => reject(tx.error);
-        tx.objectStore(STORE_KV).put(state, STATE_KEY);
+        tx.objectStore(STORE_KV).put(state, key);
       });
     } finally {
       db.close();
     }
   } catch {
-    localStorage.setItem(FALLBACK_KEY, JSON.stringify(state));
+    localStorage.setItem(fallbackKey, JSON.stringify(state));
     return;
   }
   try {
-    localStorage.removeItem(FALLBACK_KEY);
+    localStorage.removeItem(fallbackKey);
   } catch {
     /* IndexedDB committed. */
   }
+}
+
+function isOlderMetaVersion(version: string, latest: string) {
+  if (![version, latest].every((value) => /^\d{4}\.\d{1,2}\.\d+$/.test(value))) return false;
+  const current = version.split('.').map(Number);
+  const target = latest.split('.').map(Number);
+  const difference = current.findIndex((value, i) => value !== target[i]);
+  return difference >= 0 && current[difference] < target[difference];
 }
 
 function mergeWithDefaults(partial: Partial<AppPersistedState>): AppPersistedState {
@@ -155,15 +181,19 @@ function mergeWithDefaults(partial: Partial<AppPersistedState>): AppPersistedSta
   if (
     partial.metaSnapshot &&
     partial.metaSnapshot.sourceLabel === LATEST_META_SNAPSHOT.sourceLabel &&
-    partial.metaSnapshot.version < LATEST_META_SNAPSHOT.version
+    isOlderMetaVersion(partial.metaSnapshot.version, LATEST_META_SNAPSHOT.version)
   ) {
     metaSnapshot = LATEST_META_SNAPSHOT;
   }
   const restored: AppPersistedState = {
+    cloudRevision: Number.isSafeInteger(partial.cloudRevision) && partial.cloudRevision! > 0
+      ? partial.cloudRevision : undefined,
+    cloudDirty: partial.cloudRevision && partial.cloudDirty === true ? true : undefined,
     combos: Array.isArray(partial.combos) ? partial.combos : defaults.combos,
     matches: Array.isArray(partial.matches) ? partial.matches : defaults.matches,
     decks: Array.isArray(partial.decks) ? partial.decks : defaults.decks,
     fieldDraft: partial.fieldDraft,
+    matchDraft: partial.matchDraft,
     inventory: { cxQuantities: {}, ...(partial.inventory ?? defaults.inventory) },
     metaSnapshot,
     customBlades: Array.isArray(partial.customBlades) ? partial.customBlades : [],
@@ -187,6 +217,9 @@ function mergeWithDefaults(partial: Partial<AppPersistedState>): AppPersistedSta
   restored.combos = restored.combos.map(migrateCombo);
   restored.matches = restored.matches.map(m => ({...m, rounds: m.rounds.map(migrateRound)}));
   if (restored.fieldDraft) restored.fieldDraft = {...restored.fieldDraft, combos: restored.fieldDraft.combos.map(migrateCombo), rounds: restored.fieldDraft.rounds.map(migrateRound)};
+  if (restored.matchDraft) restored.matchDraft = {
+    ...restored.matchDraft, rounds: restored.matchDraft.rounds.map(migrateRound),
+  };
   return restored;
 }
 
@@ -202,7 +235,7 @@ export function createExportJson(state: AppPersistedState): string {
     app: 'BeyLabX',
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
-    data: state,
+    data: { ...state, cloudRevision: undefined, cloudDirty: undefined },
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -229,27 +262,54 @@ const buildKeys = [
   'archetype',
 ];
 const cxKeys = ['cxAssistBlade', 'cxLockChip', 'cxOverBlade'];
+const lines = ['BX', 'UX', 'CX'];
+const spins = ['Right', 'Left', 'Dual'];
+const archetypes = ['Attack', 'Defense', 'Stamina', 'Balance'];
+const tiers = ['SS', 'S', 'A', 'B', 'Rogue'];
+const formats = ['FirstTo4', 'FirstTo7', 'Deck3on3', 'Sparring'];
+const tags = ['Giải đấu', 'Giao hữu', 'Test Combo'];
+const stadiums = Object.keys(STADIUM_LABELS);
+const oneOf = (value: unknown, options: string[]): value is string =>
+  typeof value === 'string' && options.includes(value);
+const buildEnums = (v: JsonObject) =>
+  oneOf(v.line, lines) && oneOf(v.spin, spins) && oneOf(v.archetype, archetypes);
+const nonnegative = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
 const combo = (v: unknown) =>
   object(v) &&
   textFields(v, [...buildKeys, 'bladeId', 'ratchetId', 'bitId']) &&
+  buildEnums(v) &&
   optionalText(v, cxKeys) &&
-  (v.totalWeightGrams === undefined || Number.isFinite(v.totalWeightGrams)) &&
-  optionalText(v, ['notes', 'metaTier']);
-const round = (v: unknown) =>
+  (v.totalWeightGrams === undefined || nonnegative(v.totalWeightGrams)) &&
+  (v.metaTier === undefined || oneOf(v.metaTier, tiers)) &&
+  optionalText(v, ['notes']);
+const round = (v: unknown): v is MatchRound =>
   object(v) &&
   textFields(v, ['id', 'myComboId', 'myComboName', 'opponentBladeName', 'opponentComboName']) &&
-  ['me', 'opponent', 'draw'].includes(String(v.winner)) &&
-  ['Xtreme', 'Burst', 'Over', 'Spin', 'Draw'].includes(String(v.finishType)) &&
-  Number.isFinite(v.pointsAwarded) &&
-  (!v.comboSnapshot || combo(v.comboSnapshot));
+  oneOf(v.winner, ['me', 'opponent', 'draw']) &&
+  oneOf(v.finishType, Object.keys(FINISH_POINTS)) &&
+  (v.finishType === 'Draw') === (v.winner === 'draw') &&
+  v.pointsAwarded === FINISH_POINTS[v.finishType as FinishType] &&
+  (v.opponentArchetype === undefined || oneOf(v.opponentArchetype, archetypes)) &&
+  optionalText(v, ['notes']) &&
+  (v.comboSnapshot === undefined || combo(v.comboSnapshot));
 const deck = (v: unknown) =>
-  object(v) && textFields(v, ['id', 'name']) && strings(v.comboIds) && v.comboIds.length === 3;
-const match = (v: unknown) =>
-  object(v) &&
-  textFields(v, ['id', 'date', 'format', 'stadium', 'tag', 'winner']) &&
-  optionalText(v, ['opponentName', 'notes']) &&
-  Number.isFinite(v.myScore) &&
-  Number.isFinite(v.opponentScore) &&
+  object(v) && textFields(v, ['id', 'name']) && strings(v.comboIds) &&
+  v.comboIds.length === 3 && new Set(v.comboIds).size === 3;
+function match(v: unknown) {
+  if (!object(v) || typeof v.id !== 'string' || typeof v.date !== 'string' ||
+      !Number.isFinite(Date.parse(v.date)) || !oneOf(v.format, formats) ||
+      !oneOf(v.stadium, stadiums) || !oneOf(v.tag, tags) ||
+      !optionalText(v, ['opponentName', 'notes']) ||
+      !Array.isArray(v.rounds) || !v.rounds.every(round)) return false;
+  const { me, opp } = scoreRounds(v.rounds);
+  const winner = me === opp ? 'draw' : me > opp ? 'me' : 'opponent';
+  return v.myScore === me && v.opponentScore === opp && v.winner === winner;
+}
+const matchDraft = (v: unknown) =>
+  object(v) && oneOf(v.format, formats) && oneOf(v.stadium, stadiums) && oneOf(v.tag, tags) &&
+  textFields(v, ['opponentName', 'matchNotes', 'myComboId', 'oppBladeName', 'oppComboCustom']) &&
+  oneOf(v.oppArchetype, archetypes) && oneOf(v.roundWinner, ['me', 'opponent']) &&
   list(v.rounds, round);
 const metaCombo = (v: unknown) =>
   object(v) &&
@@ -262,12 +322,15 @@ const metaCombo = (v: unknown) =>
     'difficulty',
     'updatedAt',
   ]) &&
+  buildEnums(v) && oneOf(v.tier, tiers) &&
+  oneOf(v.recommendedStadium, stadiums) && oneOf(v.difficulty, ['Dễ', 'Trung bình', 'Khó']) &&
   optionalText(v, cxKeys) &&
   strings(v.strengths) &&
   strings(v.counters) &&
-  Number.isFinite(v.metaSharePercent);
+  nonnegative(v.metaSharePercent) && v.metaSharePercent <= 100;
 
 export function parseImportJson(rawJson: string): AppPersistedState {
+  assertTextLimit(rawJson, BACKUP_INPUT_LIMIT);
   const parsed: unknown = JSON.parse(rawJson);
   const invalid = () => new Error('Tệp sao lưu BeyLab X không hợp lệ.');
   if (!object(parsed)) throw invalid();
@@ -296,24 +359,31 @@ export function parseImportJson(rawJson: string): AppPersistedState {
     draft !== undefined &&
     (!object(draft) ||
       !textFields(draft, ['id', 'deckName', 'format', 'stadium']) ||
+      !oneOf(draft.format, formats) || !oneOf(draft.stadium, stadiums) ||
       !Array.isArray(draft.combos) ||
       draft.combos.length !== 3 ||
       !draft.combos.every(combo) ||
       !list(draft.rounds, round))
   )
     throw invalid();
+  if (data.matchDraft !== undefined && !matchDraft(data.matchDraft)) throw invalid();
   for (const key of ['customBlades','customRatchets','customBits']) {
     if (data[key] !== undefined && !list(data[key], v => object(v) && textFields(v,['id','name','notes']) &&
-      (v.weightGrams === undefined || Number.isFinite(v.weightGrams)) &&
-      (key !== 'customBlades' || textFields(v,['line','spin','archetype'])) &&
-      (key !== 'customBits' || textFields(v,['shortCode','archetype'])))) throw invalid();
+      (v.weightGrams === undefined || nonnegative(v.weightGrams)) &&
+      (key !== 'customBlades' || buildEnums(v)) &&
+      (key !== 'customBits' || (typeof v.shortCode === 'string' && oneOf(v.archetype, archetypes))))) throw invalid();
   }
-  const metaSnapshot = validateMetaSnapshotJson(JSON.stringify(data.metaSnapshot));
-  return mergeWithDefaults({ ...data, metaSnapshot });
+  const metaSnapshot = validateMetaSnapshot(data.metaSnapshot, true);
+  return mergeWithDefaults({ ...data, metaSnapshot, cloudRevision: undefined, cloudDirty: undefined });
 }
 
 export function validateMetaSnapshotJson(rawJson: string): MetaSnapshot {
-  const parsed = JSON.parse(rawJson) as Partial<MetaSnapshot>;
+  assertTextLimit(rawJson, META_INPUT_LIMIT);
+  return validateMetaSnapshot(JSON.parse(rawJson));
+}
+
+function validateMetaSnapshot(input: unknown, restoringBackup = false): MetaSnapshot {
+  const parsed = input as Partial<MetaSnapshot>;
   if (
     !object(parsed) ||
     !Array.isArray(parsed.combos) ||
@@ -326,21 +396,29 @@ export function validateMetaSnapshotJson(rawJson: string): MetaSnapshot {
         (v) =>
           object(v) &&
           textFields(v, ['id', 'title', 'description', 'tier', 'strategyNotes']) &&
-          strings(v.comboIds),
+          oneOf(v.tier, tiers) && strings(v.comboIds),
       ))
   ) {
     throw new Error('Dữ liệu Meta thiếu trường hoặc sai định dạng.');
   }
+  const ids = new Set(parsed.combos.map((combo) => combo.id));
+  if (ids.size !== parsed.combos.length) throw new Error('Dữ liệu Meta có ID combo bị trùng.');
+  const decks = (parsed.decks ?? []).filter(({ comboIds }) =>
+    comboIds.length === 3 && new Set(comboIds).size === 3 && comboIds.every((id) => ids.has(id)),
+  );
+  if (!restoringBackup && decks.length !== (parsed.decks?.length ?? 0))
+    throw new Error('Deck Meta phải tham chiếu đúng ba combo khác nhau.');
   return {
     version: parsed.version || `Custom-${new Date().toISOString().slice(0, 10)}`,
     lastUpdated: parsed.lastUpdated || new Date().toISOString().slice(0, 10),
     sourceLabel: parsed.sourceLabel || 'Cập nhật thủ công / Custom Feed',
     combos: parsed.combos,
-    decks: Array.isArray(parsed.decks) ? parsed.decks : LATEST_META_SNAPSHOT.decks,
+    decks,
   };
 }
 
 export function parseQuickMetaText(rawText: string): MetaSnapshot {
+  assertTextLimit(rawText, META_INPUT_LIMIT);
   const lines = rawText
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -446,7 +524,7 @@ export function parseQuickMetaText(rawText: string): MetaSnapshot {
     lastUpdated: today,
     sourceLabel: 'Nhập nhanh từ danh sách cá nhân',
     combos,
-    decks: LATEST_META_SNAPSHOT.decks,
+    decks: [],
   };
 }
 

@@ -8,6 +8,37 @@ import {
 } from './storage';
 
 describe('Storage & JSON Sync', () => {
+  it('preserves the standard match draft in a backup and rejects inconsistent scoring', () => {
+    const state = createDefaultState();
+    const draft = {
+      format: 'FirstTo4', stadium: 'Hasbro Xtreme', tag: 'Giao hữu',
+      opponentName: 'Đối thủ', matchNotes: 'Đang chơi', myComboId: state.combos[0].id,
+      oppBladeName: 'Wizard Rod', oppComboCustom: 'Wizard Rod 1-60 Hexa',
+      oppArchetype: 'Stamina', roundWinner: 'me', rounds: [state.matches[0].rounds[0]],
+    } as const;
+    const matchDraft = { ...draft, rounds: [...draft.rounds] };
+    expect(parseImportJson(createExportJson({ ...state, matchDraft })).matchDraft).toEqual(matchDraft);
+    const round = { ...matchDraft.rounds[0], pointsAwarded: 9 };
+    expect(() => parseImportJson(createExportJson({
+      ...state, matchDraft: { ...matchDraft, rounds: [round] },
+    }))).toThrow();
+    expect(() => parseImportJson(createExportJson({
+      ...state, matches: [{ ...state.matches[0], myScore: 99 }],
+    }))).toThrow();
+  });
+
+  it('compares numeric Meta versions and rejects feed decks with missing references', () => {
+    const state = createDefaultState();
+    const old = { ...state.metaSnapshot, version: '2026.9.1' };
+    expect(parseImportJson(createExportJson({ ...state, metaSnapshot: old })).metaSnapshot.version)
+      .toBe(state.metaSnapshot.version);
+    const future = { ...state.metaSnapshot, version: '2026.12.10' };
+    expect(parseImportJson(createExportJson({ ...state, metaSnapshot: future })).metaSnapshot.version)
+      .toBe(future.version);
+    expect(() => validateMetaSnapshotJson(JSON.stringify({
+      ...old, decks: [{ ...old.decks[0], comboIds: ['missing', 'other', 'third'] }],
+    }))).toThrow();
+  });
   it('migrates a legacy CX backup once, including ownership, deck and round snapshots', () => {
     const state = createDefaultState();
     const legacy = { ...state.combos[0], line: 'CX' as const, bladeName: 'Emperor Blast',

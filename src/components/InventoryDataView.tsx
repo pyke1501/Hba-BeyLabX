@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/Language';
 import React, { useRef, useState } from 'react';
 import { Check, Download, Plus, RotateCcw, Search, Trash2, Upload } from 'lucide-react';
 import {
@@ -9,6 +10,7 @@ import {
   searchPart,
 } from '../data/parts';
 import { AppPersistedState, createExportJson, parseImportJson } from '../db/storage';
+import { BACKUP_INPUT_LIMIT, readInputFile } from '../db/inputLimits';
 import {
   BeyArchetype,
   BeyLine,
@@ -19,6 +21,8 @@ import {
   UserInventory,
 } from '../types/beyblade';
 import { LineTag, TierBadge } from './Badges';
+import { describeComboAssembly } from '../engine/assembly';
+import { MetaComboEntry } from '../types/beyblade';
 import { PartImage } from './PartImage';
 
 interface InventoryDataViewProps {
@@ -46,6 +50,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
   onResetSampleData,
   onClearMatchesOnly,
 }) => {
+  const { t: tr } = useLanguage();
   const [partTab, setPartTab] = useState<'all' | 'blade' | 'assist' | 'over' | 'chip' | 'ratchet' | 'bit'>('all');
   const [newBladeName, setNewBladeName] = useState('');
   const [query, setQuery] = useState('');
@@ -70,11 +75,11 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
       spin: newBladeSpin,
       weightGrams: parseFloat(newBladeWeight) || 36.5,
       tier: 'Rogue',
-      notes: 'Linh kiện người dùng tự thêm.',
+      notes: tr("Linh kiện người dùng tự thêm."),
     };
     onAddCustomBlade(custom);
     setNewBladeName('');
-    setStatusMsg(`Đã thêm "${custom.name}" vào kho.`);
+    setStatusMsg(tr("Đã thêm \"{0}\" vào kho.", custom.name));
   };
 
   const handleExport = () => {
@@ -86,19 +91,20 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
     a.download = `beylab-x-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setStatusMsg('Đã xuất file JSON sao lưu.');
+    setStatusMsg(tr("Đã xuất file JSON sao lưu."));
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const text = await file.text();
+      const text = await readInputFile(file, BACKUP_INPUT_LIMIT);
       const restored = parseImportJson(text);
       onImportState(restored);
-      setStatusMsg('Khôi phục dữ liệu thành công.');
-    } catch {
-      setStatusMsg('File JSON không hợp lệ.');
+      setStatusMsg(tr("Khôi phục dữ liệu thành công."));
+    } catch (error) {
+      setStatusMsg(error instanceof SyntaxError ? tr("File JSON không hợp lệ.") :
+        error instanceof Error ? tr(error.message) : tr("Không thể đọc tệp sao lưu."));
     } finally {
       e.target.value = '';
     }
@@ -159,73 +165,49 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
   const getCompatibilityLabel = (id: string) => {
     const row = catalogueById.get(id);
     if (!row) return null;
-    if (row.kind === 'assist') return 'Tương thích: CX & CX Expand (Main Blade hoặc Over Blade)';
-    if (row.kind === 'over') return 'Tương thích: Chỉ CX Expand (lắp cùng Metal Blade)';
-    if (row.kind === 'chip') return 'Tương thích: CX & CX Expand';
-    if (row.kind === 'metal') return 'Tương thích: CX Expand (cần Lock Chip, Over Blade, Assist Blade)';
-    if (row.kind === 'main') return 'Tương thích: CX (cần Lock Chip, Assist Blade)';
-    if (row.includesRatchet) return 'Tương thích: Tích hợp sẵn Ratchet';
+    if (row.kind === 'assist') return tr("Tương thích: CX & CX Expand (Main Blade hoặc Over Blade)");
+    if (row.kind === 'over') return tr("Tương thích: Chỉ CX Expand (lắp cùng Metal Blade)");
+    if (row.kind === 'chip') return tr("Tương thích: CX & CX Expand");
+    if (row.kind === 'metal') return tr("Tương thích: CX Expand (cần Lock Chip, Over Blade, Assist Blade)");
+    if (row.kind === 'main') return tr("Tương thích: CX (cần Lock Chip, Assist Blade)");
+    if (row.includesRatchet) return tr("Tương thích: Tích hợp sẵn Ratchet");
     if (row.restrictions?.ratchetType?.length) {
-      return `Tương thích: Chỉ Ratchet ${row.restrictions.ratchetType.join(', ')}`;
+      return tr("Tương thích: Chỉ Ratchet {0}", row.restrictions.ratchetType.join(', '));
     }
-    if (row.kind === 'fusion') return 'Tương thích: Tích hợp sẵn Bit (không lắp Bit rời)';
+    if (row.kind === 'fusion') return tr("Tương thích: Tích hợp sẵn Bit (không lắp Bit rời)");
     return null;
   };
 
-  const renderReleaseDetails = (id: string) => {
-    const row = catalogueById.get(id);
-    if (!row || (!row.releases?.length && !row.dataUrl)) return null;
+  const combosByPart = React.useMemo(() => {
+    const grouped = new Map<string, MetaComboEntry[]>();
+    for (const combo of state.metaSnapshot.combos) {
+      const { orderedParts } = describeComboAssembly(combo, { blades, ratchets, bits }, inventory);
+      for (const { id } of orderedParts) {
+        if (!id) continue;
+        const entries = grouped.get(id);
+        if (entries) entries.push(combo);
+        else grouped.set(id, [combo]);
+      }
+    }
+    return grouped;
+  }, [state.metaSnapshot.combos, blades, ratchets, bits, inventory]);
+
+  const renderMetaDetails = (id: string) => {
+    const combos = combosByPart.get(id);
+    if (!combos?.length) return null;
     return (
-      <details
-        className="w-full pt-1.5 border-t border-[#D5CCB9] dark:border-[#2A2721] text-[11px]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <summary className="cursor-pointer select-none font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:text-[#F0D68C]">
-          Chi tiết phát hành ({row.releases?.length ?? 0}) & nguồn
+      <details onClick={event => event.stopPropagation()} className="w-full pt-1.5 border-t border-[#D5CCB9] dark:border-[#2A2721] text-[11px]">
+        <summary className="cursor-pointer select-none font-semibold text-[#8A6A22] dark:text-[#D6B25E]">
+          {tr("Combo Meta (")}{combos.length})
         </summary>
-        <div className="mt-1.5 space-y-1 paper-inset">
-          {row.releases?.slice(0, 4).map((rel) => (
-            <div key={rel.id} className="leading-snug text-[#1D1B17]">
-              <span className="font-semibold">{rel.name}</span>
-              {rel.date && <span className="text-[#5D5A53]"> · {rel.date}</span>}
-              {rel.url && (
-                <>
-                  {' · '}
-                  <a
-                    href={rel.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#8A6A22] font-semibold underline"
-                  >
-                    Nguồn
-                  </a>
-                </>
-              )}
-            </div>
+        <ul className="mt-1.5 space-y-1 paper-inset">
+          {combos.map(combo => (
+            <li key={combo.id} className="leading-snug text-[#1D1B17]">
+              <span className="font-semibold">{combo.name}</span>
+              {combo.updatedAt && <time className="text-[#5D5A53]" dateTime={combo.updatedAt}> · {combo.updatedAt}</time>}
+            </li>
           ))}
-          {(row.releases?.length ?? 0) > 4 && (
-            <div className="text-[10px] text-[#5D5A53]">
-              Và {(row.releases?.length ?? 0) - 4} đợt phát hành khác
-            </div>
-          )}
-          {row.weightSource && (
-            <div className="text-[10px] text-[#5D5A53]">
-              Nguồn cân nặng: {row.weightSource}
-            </div>
-          )}
-          {row.dataUrl && (
-            <div>
-              <a
-                href={row.dataUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[10px] text-[#8A6A22] font-semibold underline"
-              >
-                Dữ liệu catalogue gốc
-              </a>
-            </div>
-          )}
-        </div>
+        </ul>
       </details>
     );
   };
@@ -249,7 +231,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
       </div>
       {items.length === 0 ? (
         <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-          Không tìm thấy {partTypeLabel} phù hợp trong kho.
+          {tr("Không tìm thấy")}{' '}{partTypeLabel}{' '}{tr("phù hợp trong kho.")}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -286,7 +268,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                         {p.archetype ? ` · ${p.archetype}` : ''}
                       </div>
                       <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                        {formatWeight(p.weightGrams)}
+                        {tr(formatWeight(p.weightGrams))}
                       </div>
                       {compat && (
                         <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
@@ -300,7 +282,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onQuantity(p.id, owned ? 0 : 1)}
-                      aria-label={`${owned ? 'Bỏ đánh dấu' : 'Đánh dấu đang có'} ${p.name}`}
+                      aria-label={`${owned ? tr("Bỏ đánh dấu") : tr("Đánh dấu đang có")} ${p.name}`}
                       className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition ${
                         owned
                           ? 'bg-[#D6B25E] border-[#D6B25E] text-[#0C0C0C]'
@@ -308,12 +290,12 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                       }`}
                     >
                       {owned && <Check className="w-3 h-3" />}
-                      {owned ? 'Đang có' : 'Chưa có'}
+                      {owned ? tr("Đang có") : tr("Chưa có")}
                     </button>
                     <label className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
-                      <span>SL</span>
+                      <span>{tr("SL")}</span>
                       <input
-                        aria-label={`Số lượng ${p.name}`}
+                        aria-label={tr("Số lượng {0}", p.name)}
                         className="field w-14 py-1 px-1.5 text-center text-xs tabular-nums"
                         type="number"
                         min="0"
@@ -331,7 +313,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                     </label>
                   </div>
                 </div>
-                {renderReleaseDetails(p.id)}
+                {renderMetaDetails(p.id)}
               </div>
             );
           })}
@@ -345,20 +327,13 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="font-display text-2xl text-[#1D1B17] dark:text-[#ECE8DE]">
-            Kho linh kiện & Dữ liệu
+            {tr("Kho linh kiện & Dữ liệu")}
           </h1>
           <p className="font-editorial italic text-sm text-[#5D5A53] dark:text-[#9F998C]">
-            Tìm nhanh theo tên hoặc ký hiệu, đánh dấu sở hữu và sao lưu dữ liệu IndexedDB / JSON
+            {tr("Tìm nhanh theo tên hoặc ký hiệu, đánh dấu sở hữu và sao lưu dữ liệu IndexedDB / JSON")}
           </p>
         </div>
-        <a
-          href={import.meta.env.BASE_URL + 'part-image-credits.md'}
-          className="text-xs font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:text-[#F0D68C] underline"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Nguồn ảnh linh kiện
-        </a>
+
       </div>
 
       {statusMsg && (
@@ -366,7 +341,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
           role="status"
           className="rounded-lg border border-[#D6B25E]/50 bg-[#D6B25E]/12 px-4 py-2.5 text-xs font-medium text-[#8A6A22] dark:text-[#D6B25E]"
         >
-          {statusMsg}
+          {tr(statusMsg)}
         </div>
       )}
 
@@ -376,9 +351,9 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
-              aria-label="Tìm trong kho theo tên hoặc ký hiệu"
+              aria-label={tr("Tìm trong kho theo tên hoặc ký hiệu")}
               className="w-full rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#0E0E0E] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
-              placeholder="Tìm trong kho theo tên, bí danh hoặc ký hiệu (vd: Heavy, H, Break, B, W)..."
+              placeholder={tr("Tìm trong kho theo tên, bí danh hoặc ký hiệu (vd: Heavy, H, Break, B, W)...")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -386,14 +361,14 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
 
           <div
             role="tablist"
-            aria-label="Bộ lọc loại linh kiện trong kho"
+            aria-label={tr("Bộ lọc loại linh kiện trong kho")}
             className="flex flex-wrap gap-1.5 rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-1"
           >
             {(
               [
                 {
                   id: 'all',
-                  label: `Tất cả (${totalCatalogCount})`,
+                  label: tr("Tất cả ({0})", totalCatalogCount),
                 },
                 {
                   id: 'blade',
@@ -441,7 +416,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
 
         {partTab === 'all' && totalFilteredCount === 0 && (
           <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-            Không tìm thấy linh kiện phù hợp trong toàn bộ kho.
+            {tr("Không tìm thấy linh kiện phù hợp trong toàn bộ kho.")}
           </div>
         )}
 
@@ -481,7 +456,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                           {getKindLabel(b.id, 'Blade')} · {b.archetype}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                          {formatWeight(b.weightGrams)} · {b.spin}
+                          {tr(formatWeight(b.weightGrams))} · {b.spin}
                         </div>
                         {compat && (
                           <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
@@ -506,17 +481,17 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                               : 'text-slate-400 dark:text-slate-500'
                           }`}
                         >
-                          {owned ? 'Đang có' : 'Chưa có'}
+                          {owned ? tr("Đang có") : tr("Chưa có")}
                         </span>
                       </div>
                     </button>
-                    {renderReleaseDetails(b.id)}
+                    {renderMetaDetails(b.id)}
                   </div>
                 );
               })}
               {partTab === 'blade' && filteredBlades.length === 0 && (
                 <div className="col-span-full py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Không tìm thấy Blade phù hợp trong kho.
+                  {tr("Không tìm thấy Blade phù hợp trong kho.")}
                 </div>
               )}
             </div>
@@ -569,7 +544,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                           {getKindLabel(r.id, 'Ratchet')}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                          {formatWeight(r.weightGrams)}
+                          {tr(formatWeight(r.weightGrams))}
                           {r.heightMm !== undefined && ` · ${r.heightMm} mm`}
                         </div>
                         {compat && (
@@ -588,13 +563,13 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                         {owned && <Check className="w-3.5 h-3.5" />}
                       </span>
                     </button>
-                    {renderReleaseDetails(r.id)}
+                    {renderMetaDetails(r.id)}
                   </div>
                 );
               })}
               {partTab === 'ratchet' && filteredRatchets.length === 0 && (
                 <div className="col-span-full py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Không tìm thấy Ratchet phù hợp trong kho.
+                  {tr("Không tìm thấy Ratchet phù hợp trong kho.")}
                 </div>
               )}
             </div>
@@ -637,7 +612,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                           Bit · {b.archetype}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                          {formatWeight(b.weightGrams)}
+                          {tr(formatWeight(b.weightGrams))}
                         </div>
                       </div>
                       <span
@@ -650,13 +625,13 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
                         {owned && <Check className="w-3.5 h-3.5" />}
                       </span>
                     </button>
-                    {renderReleaseDetails(b.id)}
+                    {renderMetaDetails(b.id)}
                   </div>
                 );
               })}
               {partTab === 'bit' && filteredBits.length === 0 && (
                 <div className="col-span-full py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Không tìm thấy Bit phù hợp trong kho.
+                  {tr("Không tìm thấy Bit phù hợp trong kho.")}
                 </div>
               )}
             </div>
@@ -668,14 +643,14 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
       <form onSubmit={handleAddCustom} className="panel p-5 space-y-3">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
           <Plus className="w-4 h-4 text-[#D6B25E]" />
-          Thêm Blade mới
+          {tr("Thêm Blade mới")}
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-6 gap-2.5">
           <input
             type="text"
             value={newBladeName}
             onChange={(e) => setNewBladeName(e.target.value)}
-            placeholder="Tên Blade..."
+            placeholder={tr("Tên Blade...")}
             className={`col-span-2 ${inputClass}`}
           />
           <select
@@ -702,8 +677,8 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
             onChange={(e) => setNewBladeSpin(e.target.value as SpinDirection)}
             className={inputClass}
           >
-            <option value="Right">Quay Phải</option>
-            <option value="Left">Quay Trái</option>
+            <option value="Right">{tr("Quay Phải")}</option>
+            <option value="Left">{tr("Quay Trái")}</option>
           </select>
           <div className="flex gap-2">
             <input
@@ -714,7 +689,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
               className={`w-20 ${inputClass}`}
             />
             <button type="submit" className="btn-primary !min-h-[36px] !py-1.5 !px-3 !text-xs flex-1">
-              Thêm
+              {tr("Thêm")}
             </button>
           </div>
         </div>
@@ -723,7 +698,7 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
       {/* Backup & Data Management */}
       <div id="data-management" className="panel p-5 space-y-3 scroll-mt-20">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-          Sao lưu & Quản lý dữ liệu
+          {tr("Sao lưu & Quản lý dữ liệu")}
         </h2>
         <div className="flex flex-wrap gap-2.5">
           <button
@@ -755,24 +730,24 @@ export const InventoryDataView: React.FC<InventoryDataViewProps> = ({
             type="button"
             onClick={() => {
               onClearMatchesOnly();
-              setStatusMsg('Đã xóa lịch sử đấu để bắt đầu ghi mới.');
+              setStatusMsg(tr("Đã xóa lịch sử đấu để bắt đầu ghi mới."));
             }}
             className="btn-secondary !min-h-[38px] !py-1.5 !px-3.5 !text-xs !border-rose-500/40 text-rose-600 dark:text-rose-400"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            Xóa lịch sử đấu
+            {tr("Xóa lịch sử đấu")}
           </button>
 
           <button
             type="button"
             onClick={() => {
               onResetSampleData();
-              setStatusMsg('Đã khôi phục dữ liệu mẫu.');
+              setStatusMsg(tr("Đã khôi phục dữ liệu mẫu."));
             }}
             className="btn-secondary !min-h-[38px] !py-1.5 !px-3.5 !text-xs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Khôi phục dữ liệu mẫu
+            {tr("Khôi phục dữ liệu mẫu")}
           </button>
         </div>
       </div>

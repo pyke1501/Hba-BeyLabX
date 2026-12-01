@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/Language';
 import React, { useMemo, useState } from 'react';
 import {
   BarChart3,
@@ -72,6 +73,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenData,
   onSaveRecommendedDeck,
 }) => {
+  const { t: tr } = useLanguage();
   const [sortBy, setSortBy] = useState<SortKey>('wilsonScore');
   const [selectedComboId, setSelectedComboId] = useState<string | null>(null);
   const [partFilter, setPartFilter] = useState<'Blade' | 'Ratchet' | 'Bit'>('Blade');
@@ -157,13 +159,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.25fr_0.75fr] lg:items-center gap-5">
           <div className="space-y-3">
             <div className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#8A6A22] dark:text-[#D6B25E]">
-              Hồ sơ thi đấu Beyblade X
+              {tr("Hồ sơ thi đấu Beyblade X")}
             </div>
             <h1 className="font-display text-2xl sm:text-3xl tracking-wide text-[#1D1B17] dark:text-[#ECE8DE]">
-              HBA BeyLab X: Tra cứu meta và so sánh tỉ lệ thắng thực tế 
+              {tr("HBA BeyLab X: Tra cứu meta và so sánh tỉ lệ thắng thực tế")}
             </h1>
             <p className="font-editorial italic text-sm sm:text-base text-[#5D5A53] dark:text-[#CFC9BB] max-w-xl">
-              Ghi điểm tại sân, lắp combo BX / UX / CX / CX Expand và kiểm chứng tỉ lệ thắng thực tế.
+              {tr("Ghi điểm tại sân, lắp combo BX / UX / CX / CX Expand và kiểm chứng tỉ lệ thắng thực tế.")}
             </p>
 
             {/* Two prominent actions immediately visible on mobile & desktop */}
@@ -174,7 +176,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 className="btn-primary w-full sm:w-auto"
               >
                 <Swords className="w-4 h-4" />
-                Ghi trận
+                {tr("Ghi trận")}
               </button>
               <button
                 type="button"
@@ -182,7 +184,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 className="btn-secondary w-full sm:w-auto"
               >
                 <Wrench className="w-4 h-4" />
-                Lắp combo
+                {tr("Lắp combo")}
               </button>
             </div>
           </div>
@@ -201,7 +203,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               {topCombo && (
                 <div className="text-[11px] uppercase tracking-[0.16em] text-[#5D5A53] dark:text-[#9F998C] tabular-nums">
-                  Win {topCombo.rawWinRate.toFixed(1)}% · Tin cậy {topCombo.wilsonScore.toFixed(1)}
+                  Win {topCombo.rawWinRate.toFixed(1)}{tr("% · Tin cậy")}{' '}{topCombo.wilsonScore.toFixed(1)}
                 </div>
               )}
             </div>
@@ -232,7 +234,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             className="inline-flex items-center gap-1.5 rounded border border-[#D5CCB9] dark:border-[#2A2721] bg-[#E7E1D4] dark:bg-[#1C1B18] px-3 py-1.5 text-xs font-medium text-[#1D1B17] dark:text-[#ECE8DE] hover:border-[#D6B25E] transition cursor-pointer"
           >
             <Database className="w-3.5 h-3.5 text-[#8A6A22] dark:text-[#D6B25E]" />
-            Quản lý dữ liệu
+            {tr("Quản lý dữ liệu")}
           </button>
         </div>
       </section>
@@ -244,7 +246,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <section className="panel flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#2A2721]">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Trận gần nhất
+                  {tr("Trận gần nhất")}
                 </h2>
                 <span
                   className={`px-2 py-0.5 rounded text-xs font-semibold ${
@@ -256,20 +258,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   }`}
                 >
                   {latestMatch.winner === 'me'
-                    ? 'Thắng trận'
+                    ? tr("Thắng trận")
                     : latestMatch.winner === 'opponent'
-                      ? 'Thua trận'
-                      : 'Hòa'}
+                      ? tr("Thua trận")
+                      : tr("Hòa")}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0 space-y-1">
                   <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    {latestMatch.tag} · {stadiumLabel(latestMatch.stadium)}
+                    {tr(latestMatch.tag)} · {stadiumLabel(latestMatch.stadium)}
                   </div>
                   <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                    {latestMatch.opponentName ? `Đối thủ: ${latestMatch.opponentName}` : 'Trận đấu cá nhân'}
+                    {latestMatch.opponentName ? tr("Đối thủ: {0}", latestMatch.opponentName) : tr("Trận đấu cá nhân")}
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {latestMatch.rounds.slice(0, 4).map((r) => (
@@ -283,7 +285,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     {latestMatch.myScore}–{latestMatch.opponentScore}
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {latestMatch.rounds.length} ván
+                    {latestMatch.rounds.length}{' '}{tr("ván")}
                   </div>
                 </div>
               </div>
@@ -294,14 +296,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <section className="panel flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#2A2721]">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                  Deck 3on3 gần đây: {latestDeck.name}
+                  {tr("Deck 3on3 gần đây:")}{' '}{latestDeck.name}
                 </h2>
                 <button
                   type="button"
                   onClick={onOpenDecks}
                   className="text-xs font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:underline shrink-0 cursor-pointer"
                 >
-                  Xem Deck
+                  {tr("Xem Deck")}
                 </button>
               </div>
 
@@ -327,7 +329,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       />
                       {info?.thumbnailCaption && (
                         <span className="text-[10px] text-slate-400">
-                          {info.thumbnailCaption}
+                          {tr(info.thumbnailCaption)}
                         </span>
                       )}
                       <div className="flex flex-wrap items-center justify-center gap-1">
@@ -350,41 +352,41 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 rounded-md border border-[#D5CCB9] dark:border-[#2A2721] bg-[#FAF7F0] dark:bg-[#151515] divide-y lg:divide-y-0 lg:divide-x divide-[#D5CCB9] dark:divide-[#2A2721]">
         <div className="p-4">
           <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#5D5A53] dark:text-[#9F998C]">
-            Tổng số trận
+            {tr("Tổng số trận")}
           </div>
           <div className="mt-1 flex items-baseline gap-2 tabular-nums">
-            <span className="font-display text-3xl text-[#1D1B17] dark:text-[#ECE8DE]">
+            <span className="font-score text-3xl text-[#1D1B17] dark:text-[#ECE8DE]">
               {globalStats.totalMatches}
             </span>
             <span className="text-xs text-[#5D5A53] dark:text-[#9F998C]">
-              ({globalStats.totalRounds} ván)
+              ({globalStats.totalRounds}{' '}{tr("ván)")}
             </span>
           </div>
         </div>
 
         <div className="p-4">
           <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#5D5A53] dark:text-[#9F998C]">
-            Tỉ lệ thắng trận
+            {tr("Tỉ lệ thắng trận")}
           </div>
-          <div className="mt-1 font-display text-3xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums">
+          <div className="mt-1 font-score text-3xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums">
             {globalStats.matchWinRate.toFixed(1)}%
           </div>
         </div>
 
         <div className="p-4">
           <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#5D5A53] dark:text-[#9F998C]">
-            Tỉ lệ thắng ván
+            {tr("Tỉ lệ thắng ván")}
           </div>
-          <div className="mt-1 font-display text-3xl text-emerald-700 dark:text-emerald-400 tabular-nums">
+          <div className="mt-1 font-score text-3xl text-emerald-700 dark:text-emerald-400 tabular-nums">
             {globalStats.roundWinRate.toFixed(1)}%
           </div>
         </div>
 
         <div className="p-4">
           <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#5D5A53] dark:text-[#9F998C]">
-            Xtreme Finish (+3đ)
+            {tr("Xtreme Finish (+3đ)")}
           </div>
-          <div className="mt-1 font-display text-3xl text-[#8A6A22] dark:text-[#D6B25E] tabular-nums">
+          <div className="mt-1 font-score text-3xl text-[#8A6A22] dark:text-[#D6B25E] tabular-nums">
             {globalStats.xtremeCount}
           </div>
         </div>
@@ -398,7 +400,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="flex items-center gap-2">
                 <Trophy className="w-4 h-4 text-[#D6B25E]" />
                 <h2 className="text-sm font-semibold text-[#1D1B17] dark:text-[#ECE8DE]">
-                  Combo hiệu quả nhất
+                  {tr("Combo hiệu quả nhất")}
                 </h2>
               </div>
               {topCombo && <TierBadge tier={topCombo.metaTier} />}
@@ -421,17 +423,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <LineTag line={topCombo.line} />
                         <ArchetypeDot archetype={topCombo.archetype} />
                         <span className="text-xs text-[#5D5A53] dark:text-[#9F998C] tabular-nums">
-                          {topCombo.roundsWon}W–{topCombo.roundsLost}L ({topCombo.roundsPlayed} ván)
+                          {topCombo.roundsWon}W–{topCombo.roundsLost}L ({topCombo.roundsPlayed}{' '}{tr("ván)")}
                         </span>
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0 tabular-nums">
-                    <div className="font-display text-2xl sm:text-3xl text-[#8A6A22] dark:text-[#D6B25E]">
+                    <div className="font-score text-2xl sm:text-3xl text-[#8A6A22] dark:text-[#D6B25E]">
                       {topCombo.rawWinRate.toFixed(1)}%
                     </div>
                     <div className="text-xs text-[#5D5A53] dark:text-[#9F998C]">
-                      Tin cậy {topCombo.wilsonScore.toFixed(1)}
+                      {tr("Tin cậy")}{' '}{topCombo.wilsonScore.toFixed(1)}
                     </div>
                   </div>
                 </div>
@@ -447,7 +449,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <div className="text-[10px] uppercase tracking-wider font-semibold text-[#5D5A53]">
                         {item.label}
                       </div>
-                      <div className="font-display text-base text-[#1D1B17] tabular-nums mt-0.5">
+                      <div className="font-score text-base text-[#1D1B17] tabular-nums mt-0.5">
                         {item.val}
                       </div>
                     </div>
@@ -457,18 +459,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             ) : (
               <div className="py-10 text-center space-y-3">
                 <p className="text-sm text-[#5D5A53] dark:text-[#9F998C]">
-                  Chưa có dữ liệu đấu cá nhân để xếp hạng combo.
+                  {tr("Chưa có dữ liệu đấu cá nhân để xếp hạng combo.")}
                 </p>
                 <button type="button" onClick={onQuickLogMatch} className="btn-primary">
                   <Plus className="w-4 h-4" />
-                  Ghi trận đầu tiên
+                  {tr("Ghi trận đầu tiên")}
                 </button>
               </div>
             )}
           </div>
 
           <p className="mt-4 pt-3 border-t border-[#D5CCB9] dark:border-[#2A2721] text-xs text-[#5D5A53] dark:text-[#9F998C]">
-            Xếp hạng theo Điểm Tin Cậy (Wilson 90% CI) để tránh lệch số liệu khi mẫu còn ít.
+            {tr("Xếp hạng theo Điểm Tin Cậy (Wilson 90% CI) để tránh lệch số liệu khi mẫu còn ít.")}
           </p>
         </div>
 
@@ -477,7 +479,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#2A2721]">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                Đội hình 3on3 đề xuất
+                {tr("Đội hình 3on3 đề xuất")}
               </h2>
               <div className="flex items-center gap-3">
                 <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
@@ -487,7 +489,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     onChange={(e) => onOwnedOnly(e.target.checked)}
                     className="accent-[#D6B25E]"
                   />
-                  Chỉ part tôi có
+                  {tr("Chỉ part tôi có")}
                 </label>
                 {recommendedDeck && (
                   <button
@@ -495,7 +497,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     onClick={() => onSaveRecommendedDeck(recommendedDeck)}
                     className="text-xs font-semibold text-[#8A6A22] dark:text-[#D6B25E] hover:underline cursor-pointer"
                   >
-                    Lưu Deck
+                    {tr("Lưu Deck")}
                   </button>
                 )}
               </div>
@@ -530,7 +532,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             />
                             {info?.thumbnailCaption && (
                               <span className="text-[9px] text-slate-400 leading-tight">
-                                {info.thumbnailCaption}
+                                {tr(info.thumbnailCaption)}
                               </span>
                             )}
                           </div>
@@ -544,7 +546,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             <div className="flex items-center gap-2 mt-0.5">
                               <ArchetypeDot archetype={c.archetype} />
                               <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                                {c.roundsWon}/{c.roundsPlayed} ván
+                                {c.roundsWon}/{c.roundsPlayed}{' '}{tr("ván")}
                               </span>
                             </div>
                           </div>
@@ -555,7 +557,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">
                             {c.netPointDiff >= 0 ? '+' : ''}
-                            {c.netPointDiff.toFixed(2)} đ/ván
+                            {c.netPointDiff.toFixed(2)}{' '}{tr("đ/ván")}
                           </div>
                         </div>
                       </div>
@@ -567,15 +569,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             ) : (
               <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
                 {ownedOnly
-                  ? 'Cần 3 combo đã đấu, đủ linh kiện trong kho và không trùng part.'
-                  : 'Cần tối thiểu 3 combo khác nhau (không trùng linh kiện) có dữ liệu đấu.'}
+                  ? tr("Cần 3 combo đã đấu, đủ linh kiện trong kho và không trùng part.")
+                  : tr("Cần tối thiểu 3 combo khác nhau (không trùng linh kiện) có dữ liệu đấu.")}
               </div>
             )}
           </div>
 
           {recommendedDeck && (
             <p className="mt-3 pt-3 border-t border-slate-200 dark:border-[#2A2721] text-xs text-slate-500 dark:text-slate-400">
-              {recommendedDeck.reason}
+              {tr(recommendedDeck.reason)}
             </p>
           )}
         </div>
@@ -586,16 +588,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-2 panel p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Bảng xếp hạng Benchmark
+              {tr("Bảng xếp hạng Benchmark")}
             </h2>
 
             <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-0.5">
               {(
                 [
-                  { id: 'wilsonScore', label: 'Tin cậy' },
+                  { id: 'wilsonScore', label: tr("Tin cậy") },
                   { id: 'rawWinRate', label: 'Win %' },
-                  { id: 'netPointDiff', label: 'Hiệu số' },
-                  { id: 'roundsPlayed', label: 'Số ván' },
+                  { id: 'netPointDiff', label: tr("Hiệu số") },
+                  { id: 'roundsPlayed', label: tr("Số ván") },
                 ] as { id: SortKey; label: string }[]
               ).map((tab) => (
                 <button
@@ -622,8 +624,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <th className="py-2 px-2 font-medium">Combo</th>
                   <th className="py-2 px-2 font-medium text-right">W-L</th>
                   <th className="py-2 px-2 font-medium text-right">Win %</th>
-                  <th className="py-2 px-2 font-medium text-right">Tin cậy</th>
-                  <th className="py-2 pl-2 font-medium text-right">Hiệu số</th>
+                  <th className="py-2 px-2 font-medium text-right">{tr("Tin cậy")}</th>
+                  <th className="py-2 pl-2 font-medium text-right">{tr("Hiệu số")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-[#2A2721] text-sm">
@@ -682,7 +684,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </table>
             {sortedBenchmarks.length === 0 && (
               <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-                Chưa có dữ liệu. Nhấn vào dòng combo sau khi ghi trận để xem thống kê.
+                {tr("Chưa có dữ liệu. Nhấn vào dòng combo sau khi ghi trận để xem thống kê.")}
               </div>
             )}
           </div>
@@ -691,7 +693,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Selected Combo Matchup Breakdown */}
         <div className="panel p-5">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white pb-3 border-b border-slate-200 dark:border-[#2A2721]">
-            Chi tiết đối đầu (Matchup)
+            {tr("Chi tiết đối đầu (Matchup)")}
           </h2>
 
           {selectedCombo ? (
@@ -701,14 +703,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {selectedCombo.comboName}
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                  Ghi TB {selectedCombo.avgPointsFor.toFixed(2)}đ · Mất TB{' '}
-                  {selectedCombo.avgPointsAgainst.toFixed(2)}đ / ván
+                  {tr("Ghi TB")} {selectedCombo.avgPointsFor.toFixed(2)} {tr("đ · Mất TB")}{' '}
+                  {selectedCombo.avgPointsAgainst.toFixed(2)}{tr("đ / ván")}
                 </div>
               </div>
 
               <div>
                 <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">
-                  Theo hệ đối thủ
+                  {tr("Theo hệ đối thủ")}
                 </div>
                 <div className="space-y-2.5">
                   {(['Attack', 'Stamina', 'Defense', 'Balance'] as BeyArchetype[]).map(
@@ -721,7 +723,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             <span className="text-slate-500 dark:text-slate-400 tabular-nums">
                               {stat.played > 0
                                 ? `${stat.won}/${stat.played} (${stat.winRate.toFixed(0)}%)`
-                                : 'Chưa gặp'}
+                                : tr("Chưa gặp")}
                             </span>
                           </div>
                           <div className="h-1.5 rounded-full bg-slate-200 dark:bg-[#232834] overflow-hidden">
@@ -739,7 +741,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               <div>
                 <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-                  Theo Blade đối thủ
+                  {tr("Theo Blade đối thủ")}
                 </div>
                 {selectedCombo.matchupsByOpponentBlade.length > 0 ? (
                   <div className="divide-y divide-slate-200 dark:divide-[#2A2721] max-h-48 overflow-y-auto">
@@ -764,13 +766,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Chưa có dữ liệu.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{tr("Chưa có dữ liệu.")}</p>
                 )}
               </div>
             </div>
           ) : (
             <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
-              Chọn một combo từ bảng bên cạnh để xem chi tiết.
+              {tr("Chọn một combo từ bảng bên cạnh để xem chi tiết.")}
             </div>
           )}
         </div>
@@ -781,10 +783,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Hiệu suất từng linh kiện
+              {tr("Hiệu suất từng linh kiện")}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Tìm linh kiện và cặp ghép đạt tỉ lệ thắng cao nhất
+              {tr("Tìm linh kiện và cặp ghép đạt tỉ lệ thắng cao nhất")}
             </p>
           </div>
           <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2A2721] bg-slate-100 dark:bg-[#0C0C0C] p-0.5">
@@ -825,13 +827,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </span>
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                      {part.roundsWon}/{part.roundsPlayed} ván · Tin cậy {part.wilsonScore.toFixed(1)}
+                      {part.roundsWon}/{part.roundsPlayed}{' '}{tr("ván · Tin cậy")}{' '}{part.wilsonScore.toFixed(1)}
                     </div>
                   </div>
                 </div>
                 {part.bestPairing && (
                   <div className="pt-2 border-t border-slate-200 dark:border-[#2A2721] text-xs text-slate-600 dark:text-slate-300">
-                    Hợp nhất: <span className="font-medium">{part.bestPairing}</span>
+                    {tr("Hợp nhất:")}{' '}<span className="font-medium">{part.bestPairing}</span>
                   </div>
                 )}
               </div>
@@ -839,7 +841,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           })}
           {filteredParts.length === 0 && (
             <div className="col-span-full py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-              Chưa có dữ liệu thống kê cho loại linh kiện này.
+              {tr("Chưa có dữ liệu thống kê cho loại linh kiện này.")}
             </div>
           )}
         </div>

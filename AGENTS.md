@@ -8,7 +8,7 @@ This file provides project context, end-to-end flows, domain invariants, archite
 
 **HBA BeyLab X** is an offline-first **Beyblade X** competitive companion web app (React + TypeScript + Vite + Tailwind CSS v4) designed for:
 1. **Personal Match History Tracking & Live Field Logging**: Logging matches/rounds via `FieldLogger` and `MatchTrackerView` using official Beyblade X scoring (`Xtreme +3`, `Burst +2`, `Over +2`, `Spin +1`, `Draw 0`) across formats (`FirstTo4`, `FirstTo7`, `Deck3on3`, `Sparring`), with round undo and persisted in-progress `fieldDraft`.
-2. **Canonical Catalogue & Inventory (`Kho`)**: Unified part catalogue in `src/data/catalogue.json` (`289` parts across Blades, `19` Assist Blades, `8` Over Blades, `30` Lock Chips, Ratchets including Fusion Ratchets, and Bits), local `.webp` assets in `public/part-images/`, `shortCode` + alias search, ownership/quantity tracking (`ownedBladeIds`, `ownedRatchetIds`, `ownedBitIds`, `cxQuantities`), compatibility hints, and release/source citations.
+2. **Canonical Catalogue & Inventory (`Kho`)**: Unified part catalogue in `src/data/catalogue.json` (`289` parts across Blades, `19` Assist Blades, `8` Over Blades, `30` Lock Chips, Ratchets including Fusion Ratchets, and Bits), local `.webp` assets in `public/part-images/`, `shortCode` + alias search, ownership/quantity tracking (`ownedBladeIds`, `ownedRatchetIds`, `ownedBitIds`, `cxQuantities`), compatibility hints, and a per-part list of matching Meta combo names and update dates.
 3. **Latest Meta Reference & Import**: Maintaining up-to-date Beyblade X meta builds across **BX**, **UX**, **CX**, and **CX Expand** (`LATEST_META_SNAPSHOT` `2026.12.2`), with built-in sync (`/meta-latest.json`), quick-text parsing, JSON file/paste import, and remote feed fetch.
 4. **Combo & 3on3 Deck Building**:
    - **BX / UX (3 parts)**: `Blade + Ratchet + Bit` (with support for integrated-ratchet Blades such as `Bullet Griffon` and fusion Ratchets such as `Operate`).
@@ -24,7 +24,7 @@ This file provides project context, end-to-end flows, domain invariants, archite
 - **Runtime / Package Manager**: Node.js + `npm`
 - **Framework**: React 18, TypeScript 5.6 (`strict: true`, `noUnusedLocals`, `noUnusedParameters`), Vite 6
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`, `@custom-variant dark (&:where(.dark, .dark *))`), `lucide-react`
-- **Testing**: Vitest 2 (`vitest run`)
+- **Testing**: Vitest 5 (`vitest run`) on Node.js 24
 - **Storage**: Browser `IndexedDB` (`beylab_x_db`, store `kv_store`, key `beylab_x_state_v1`) with `localStorage` fallback; theme persisted via `beylab_theme_v2` (default `dark`).
 
 ### Essential Commands
@@ -36,6 +36,17 @@ npm run preview   # Preview production build
 ```
 
 Always run `npm test` and `npm run build` after code changes.
+
+The production build generates `dist/sw.js` via `scripts/build-offline.mjs` and `scripts/offline-worker.js`. The service worker precaches the app, catalogue assets and bundled Meta. Keep the manifest in sync if public asset paths change.
+
+The standard logger persists `matchDraft`; the field logger persists `fieldDraft`. Both round-trip through backup. Saving a match clears its draft in the same state update. `MatchCard.tsx` owns the display and opponent edits for saved matches.
+
+The Node backend in `server/` uses Microsoft SQL Server (`mssql`) and runs T-SQL migrations from `migrations/` (with a standalone SSMS/sqlcmd setup script in `scripts/sqlserver-setup.sql`). Data is stored in per-feature relational tables (`dbo.users`, `dbo.sessions`, `dbo.combos`, `dbo.decks`, `dbo.matches`, `dbo.match_rounds`, `dbo.inventory_items`, `dbo.custom_parts`, `dbo.meta_settings`, `dbo.meta_combos`, `dbo.meta_decks`, `dbo.user_drafts`) with automatic migration from any legacy `dbo.personal_data` snapshots. `api.js` owns Google OAuth, opaque sessions and resource APIs for matches, combos, decks, inventory, custom parts, drafts, Meta and benchmark. All profile and resource writes share a transactional revision check on `dbo.users` in `database.js`. Account and guest keys stay separate in `storage.ts`. Revisions and pending-write flags are local metadata and stay outside portable JSON. `useCloudBackup` syncs through `/api/profile` after the first save or restore.
+The masthead offers Google sign-in to guests when the cloud API is enabled. The account button opens the cloud controls in Inventory for signed-in users and deployments without cloud configuration.
+
+`inspectAssembly` distinguishes a valid configuration from one available in inventory. `validateDeck` checks distinct combos, valid assemblies and duplicate parts for Builder and the field logger. Recommendations check assembly validity even with inventory filtering off and use score bounds to prune the search without an arbitrary candidate limit.
+
+The build bundles `server/index.js` into `dist-server/` (keeping `mssql` external). `npm start` serves the app and API on one origin. Terminate HTTPS at the reverse proxy in production and keep the feed origin in `src/db/inputLimits.ts` synchronized with the CSP in `server/index.js`. Configure SQL Server connection settings via `MSSQL_CONNECTION_STRING` or `DB_SERVER`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` in `.env` (never committed). Inputs, backups and Meta continue to use the shared validators in `src/db/`.
 
 ---
 
@@ -104,13 +115,14 @@ d:\BeybladeX_app\
 ### UI / UX Design System
 - **Anti-"AI slop" visual rule**: Keep the UI clean, restrained, tactile, and data-first. Avoid neon glows, multi-color gradient card backgrounds, or stacking 3+ colorful pills on a single row.
 - **HBA Lookbook 2026 Theme (Charcoal + Antique Gold + Cream Paper)**: Default **Dark Mode** (`#0C0C0C` canvas, `#151515` cards, `#1C1B18` inset, `#2A2721` borders, `#ECE8DE` primary text, `#D6B25E` antique gold accent, `#F0D68C` hover/focus) with **Cream Paper** (`#F2EEE5` / `#E7E1D4` with `#1D1B17` dark ink) for spec sheets, part breakdown tables (`ComboOrderedPartsList`), and release details, plus optional Light Mode (`beylab_theme_v2`) defined in `src/index.css`.
-- **Watermark Backdrop (`public/hoa_tiet_trong_dong_2400.webp`)**: Static non-interactive `.trong-dong-backdrop` layer centered behind content (`pointer-events: none`, `opacity: 0.20` desktop, `0.16` mobile) with soft outer `#0C0C0C` vignette and solid opaque card/table/scoreboard surfaces so lines never bleed through part names or scores.
-- **Typography**: `Dela Gothic One` (bundled locally at `public/fonts/DelaGothicOne.ttf`) for display headings and large scores, `Segoe UI` / system sans for buttons/forms/filters/tables, and `Cambria` / `Georgia` serif for short editorial descriptions.
+- **Watermark Backdrop (`public/hoa_tiet_trong_dong_2400.webp`)**: Static non-interactive `.trong-dong-backdrop` layer centered behind content in both themes. The vignette uses `--bg-canvas`. Pattern opacity is `0.25` desktop and `0.20` mobile in light mode, and `0.20` desktop and `0.16` mobile in dark mode. Cards, tables and scoreboards use opaque surfaces.
+- **Panel Watermark**: `.lookbook-rings` uses the same asset in both themes for the Dashboard profile and Builder preview. Its gradient uses `--bg-surface` to keep text readable.
+- **Typography**: Use `.font-display` for the masthead and page titles, and `.font-editorial` for short descriptions. Both use locally bundled Be Vietnam Pro with Latin and Vietnamese WOFF2 subsets in `public/fonts/`. Buttons/forms/filters/tables use Segoe UI or system sans, and `.font-score` uses the same sans in bold with tabular numerals for large scores and metrics.
 - **Responsive Navigation**: Dark `#0C0C0C` masthead with gold `HBA BeyLab X` branding; 5-tab mobile bottom navigation (`Trang chủ`, `Lắp combo`, `Ghi trận`, `Meta`, `Kho`) at `< md` viewports (`390px`), and sticky top navigation on desktop; always verify bottom controls sit cleanly above the mobile bottom nav without horizontal overflow.
 - **Image Framing**: Always render part images through `<PartImage size="sm" | "md" | "lg" />` (`object-contain object-center`) so blades/bits never distort or clip; fallback displays `"Chưa có ảnh"`. When a compact thumbnail represents only a CX Main Blade or CX Expand Metal Blade, display `thumbnailCaption` (`"Ảnh: Main Blade"` / `"Ảnh: Metal Blade"`).
 - **Typography & Alignment**: Use `.tabular-nums` on all scores, win percentages, weights, W-L counts, and point differentials.
 - **Language Convention**:
-  - UI copy, labels, headings, validation alerts, and notes are in **Vietnamese**.
+  - Vietnamese is the default. Route UI text and alerts through `useLanguage()` and add its English translation to `src/i18n/en.json`. Keep persisted enum values and user-entered names and notes independent of the selected language. The VI / EN switch stores the preference in `beylab_language_v1`.
   - Official Beyblade X part/combo names, lines (`BX`, `UX`, `CX`, `CX Expand`), archetypes, and finish terms remain in **international English**.
 
 ### End-to-End Data & UI Flows (Keep Connected)

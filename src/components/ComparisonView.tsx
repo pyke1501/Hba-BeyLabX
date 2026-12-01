@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/Language';
 import { useMemo, useState } from 'react';
 import { BeyCombo, FinishType, MatchRecord } from '../types/beyblade';
 import { compareRounds, comparisonChoices, configKey, opponentOf } from '../engine/comparison';
@@ -15,6 +16,7 @@ export function ComparisonView({
   matches: MatchRecord[];
   onOpenBuilder: () => void;
 }) {
+  const { t: tr } = useLanguage();
   const options = useMemo(() => {
     const all = [
       ...matches.flatMap((m) => m.rounds.flatMap((r) => r.comboSnapshot ?? [])),
@@ -66,7 +68,7 @@ export function ComparisonView({
   );
   return (
     <details className="panel mt-5">
-      <summary>So sánh combo A/B</summary>
+      <summary>{tr("So sánh combo A/B")}</summary>
       <div className="controls mt-4">
         <label>
           Combo A
@@ -78,7 +80,7 @@ export function ComparisonView({
               setOtherKey('');
             }}
           >
-            {!a && <option value="">Chưa có combo</option>}
+            {!a && <option value="">{tr("Chưa có combo")}</option>}
             {options.map(option)}
           </select>
         </label>
@@ -89,27 +91,27 @@ export function ComparisonView({
             value={b ? configKey(b) : ''}
             onChange={(e) => setOtherKey(e.target.value)}
           >
-            {!b && <option value="">Cần thêm một cấu hình</option>}
+            {!b && <option value="">{tr("Cần thêm một cấu hình")}</option>}
             {variants.length > 0 && (
-              <optgroup label="Chỉ khác một linh kiện">{variants.map(option)}</optgroup>
+              <optgroup label={tr("Chỉ khác một linh kiện")}>{variants.map(option)}</optgroup>
             )}
             {others.length > 0 && (
-              <optgroup label="So sánh toàn combo">{others.map(option)}</optgroup>
+              <optgroup label={tr("So sánh toàn combo")}>{others.map(option)}</optgroup>
             )}
           </select>
         </label>
       </div>
       {!b ? (
         <div className="controls mt-3">
-          <p>Cần hai cấu hình khác nhau để so sánh.</p>
-          <button onClick={onOpenBuilder}>Mở Builder</button>
+          <p>{tr("Cần hai cấu hình khác nhau để so sánh.")}</p>
+          <button onClick={onOpenBuilder}>{tr("Mở Builder")}</button>
         </div>
       ) : (
         <>
           <p className="mt-3 text-sm">
             {variants.includes(b)
-              ? 'Hai cấu hình khác một linh kiện. Hãy đối chiếu số ván, sân và đối thủ của từng bên.'
-              : 'Đang so sánh toàn bộ hai combo. Để đánh giá riêng một linh kiện, chọn hai cấu hình chỉ khác linh kiện đó.'}
+              ? tr("Hai cấu hình khác một linh kiện. Hãy đối chiếu số ván, sân và đối thủ của từng bên.")
+              : tr("Đang so sánh toàn bộ hai combo. Để đánh giá riêng một linh kiện, chọn hai cấu hình chỉ khác linh kiện đó.")}
           </p>
           <div className="controls my-4">
             {personalMatches.length < matches.length && (
@@ -122,28 +124,28 @@ export function ComparisonView({
                     setFilters({ ...filters, stadium: '', opponent: '' });
                   }}
                 />{' '}
-                Tính cả trận mẫu ({matches.length - personalMatches.length})
+                {tr("Tính cả trận mẫu (")}{matches.length - personalMatches.length})
               </label>
             )}
             <label>
-              Sân
+              {tr("Sân")}
               <select
                 value={filters.stadium}
                 onChange={(e) => setFilters({ ...filters, stadium: e.target.value })}
               >
-                <option value="">Tất cả</option>
+                <option value="">{tr("Tất cả")}</option>
                 {[...new Set(visibleMatches.map((m) => m.stadium))].map((s) => (
                   <option key={s} value={s}>{stadiumLabel(s)}</option>
                 ))}
               </select>
             </label>
             <label>
-              Combo đối thủ
+              {tr("Combo đối thủ")}
               <select
                 value={filters.opponent}
                 onChange={(e) => setFilters({ ...filters, opponent: e.target.value })}
               >
-                <option value="">Tất cả</option>
+                <option value="">{tr("Tất cả")}</option>
                 {[...opponents].map(([k, n]) => (
                   <option key={k} value={k}>
                     {n}
@@ -152,7 +154,7 @@ export function ComparisonView({
               </select>
             </label>
             <label>
-              Từ ngày
+              {tr("Từ ngày")}
               <input
                 type="date"
                 value={filters.from}
@@ -161,7 +163,7 @@ export function ComparisonView({
               />
             </label>
             <label>
-              Đến ngày
+              {tr("Đến ngày")}
               <input
                 type="date"
                 value={filters.until}
@@ -175,7 +177,7 @@ export function ComparisonView({
                 checked={filters.shared}
                 onChange={(e) => setFilters({ ...filters, shared: e.target.checked })}
               />{' '}
-              Chỉ xem đối thủ cả hai đã gặp
+              {tr("Chỉ xem đối thủ cả hai đã gặp")}
             </label>
           </div>
           <table className="w-full table-fixed tabular-nums text-sm">
@@ -188,34 +190,34 @@ export function ComparisonView({
             </thead>
             <tbody>
               {row(
-                'Số ván',
-                stats.map((s) => s.rounds.length || 'Chưa có dữ liệu'),
+                tr("Số ván"),
+                stats.map((s) => s.rounds.length || tr("Chưa có dữ liệu")),
               )}
               {row(
-                'Thắng / Thua / Hòa',
+                tr("Thắng / Thua / Hòa"),
                 stats.map((s) => [s.won, s.lost, s.draws].join(' / ')),
               )}
               {row(
-                'Tỷ lệ thắng (bỏ hòa)',
+                tr("Tỷ lệ thắng (bỏ hòa)"),
                 stats.map((s) =>
                   s.won + s.lost ? ((100 * s.won) / (s.won + s.lost)).toFixed(1) + '%' : '—',
                 ),
               )}
               {row(
-                'Điểm Wilson',
+                tr("Điểm Wilson"),
                 stats.map((s) => (s.won + s.lost ? s.wilson.toFixed(1) : '—')),
               )}
               {row(
-                'Đối thủ đã gặp',
+                tr("Đối thủ đã gặp"),
                 stats.map((s) => s.opponents.join(', ') || '—'),
               )}
               {row(
-                'Ván chưa rõ đối thủ',
+                tr("Ván chưa rõ đối thủ"),
                 stats.map((s) => s.unknown),
               )}
               {(['Xtreme', 'Burst', 'Over', 'Spin'] as FinishType[]).map((f) =>
                 row(
-                  f + ' · thắng / thua',
+                  f + tr(" · thắng / thua"),
                   stats.map((s) =>
                     ['me', 'opponent']
                       .map(
@@ -226,7 +228,7 @@ export function ComparisonView({
                 ),
               )}
               {row(
-                'Thua Over / tổng ván',
+                tr("Thua Over / tổng ván"),
                 stats.map((s) => {
                   if (!s.rounds.length) return '—';
                   const losses = s.rounds.filter(

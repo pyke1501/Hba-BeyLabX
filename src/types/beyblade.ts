@@ -169,6 +169,20 @@ export interface FieldDraft {
   stadium: StadiumType;
 }
 
+export interface MatchDraft {
+  format: MatchFormat;
+  stadium: StadiumType;
+  tag: MatchRecord['tag'];
+  opponentName: string;
+  matchNotes: string;
+  rounds: MatchRound[];
+  myComboId: string;
+  oppBladeName: string;
+  oppComboCustom: string;
+  oppArchetype: BeyArchetype;
+  roundWinner: 'me' | 'opponent';
+}
+
 export interface UserInventory {
   cxQuantities?: Record<string, number>;
   ownedBladeIds: string[];

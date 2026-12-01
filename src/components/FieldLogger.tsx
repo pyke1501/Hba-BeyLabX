@@ -1,7 +1,8 @@
+import { useLanguage } from '../i18n/Language';
 import { useState } from 'react';
 import { RotateCcw, Save, X } from 'lucide-react';
 import { STADIUM_LABELS, stadiumLabel } from '../data/stadiums';
-import { FINISH_POINTS, hasPartOverlap, scoreRounds, scoreTarget } from '../engine/benchmark';
+import { FINISH_POINTS, scoreRounds, scoreTarget } from '../engine/benchmark';
 import {
   BeyCombo,
   Deck3on3,
@@ -22,19 +23,18 @@ interface Props {
   draft?: FieldDraft;
   decks: Deck3on3[];
   combos: BeyCombo[];
+  validateMembers: (members: BeyCombo[]) => boolean;
   onDraft: (draft?: FieldDraft) => void;
   onFinish: (record: MatchRecord) => void;
 }
 
-export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) {
+export function FieldLogger({ draft, decks, combos, validateMembers, onDraft, onFinish }: Props) {
+  const { t: tr } = useLanguage();
   const choices = decks.flatMap((deck) => {
     const members = deck.comboIds
       .map((id) => combos.find((c) => c.id === id))
       .filter((c): c is BeyCombo => !!c);
-    return members.length === 3 &&
-      !members.some((c, i) => members.slice(i + 1).some((o) => hasPartOverlap(c, o)))
-      ? [{ deck, members }]
-      : [];
+    return validateMembers(members) ? [{ deck, members }] : [];
   });
 
   const [deckId, setDeckId] = useState('');
@@ -48,9 +48,9 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
     return (
       <details className="panel">
         <summary className="flex items-center justify-between text-sm font-semibold text-slate-900 dark:text-white">
-          <span>Ghi nhanh theo Deck 3on3 tại sân</span>
+          <span>{tr("Ghi nhanh theo Deck 3on3 tại sân")}</span>
           <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
-            {choices.length > 0 ? `${choices.length} deck hợp lệ` : 'Chưa có deck'}
+            {choices.length > 0 ? tr("{0} deck hợp lệ", choices.length) : tr("Chưa có deck")}
           </span>
         </summary>
         {choice ? (
@@ -66,7 +66,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
               </select>
             </label>
             <label>
-              Thể thức
+              {tr("Thể thức")}
               <select value={format} onChange={(e) => setFormat(e.target.value as MatchFormat)}>
                 {['FirstTo4', 'FirstTo7', 'Deck3on3', 'Sparring'].map((s) => (
                   <option key={s}>{s}</option>
@@ -74,7 +74,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
               </select>
             </label>
             <label>
-              Sân đấu
+              {tr("Sân đấu")}
               <select value={stadium} onChange={(e) => setStadium(e.target.value as StadiumType)}>
                 {Object.entries(STADIUM_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -99,12 +99,12 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
               }}
               className="!bg-[#D6B25E] !text-[#0C0C0C] !border-[#D6B25E]"
             >
-              Bắt đầu trận
+              {tr("Bắt đầu trận")}
             </button>
           </div>
         ) : (
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-            Hãy lưu một deck hợp lệ trong mục Lắp combo để ghi nhanh tại sân.
+            {tr("Hãy lưu một deck hợp lệ trong mục Lắp combo để ghi nhanh tại sân.")}
           </p>
         )}
       </details>
@@ -138,20 +138,20 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
       <div className="panel-inset p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
           <span className="font-semibold text-slate-800 dark:text-slate-200">
-            Ghi nhanh · {draft.deckName}
+            {tr("Ghi nhanh ·")} {draft.deckName}
           </span>
           <span className="tabular-nums">
             {draft.format}
-            {target ? ` (Mục tiêu ${target}đ)` : ''} · {stadiumLabel(draft.stadium)} · {draft.rounds.length} ván
+            {target ? tr(" (Mục tiêu {0}đ)", target) : ''} · {stadiumLabel(draft.stadium)} · {draft.rounds.length}{' '}{tr("ván")}
           </span>
         </div>
 
         <div className="grid grid-cols-3 items-center text-center gap-2">
           <div className="rounded-lg bg-white dark:bg-[#151515] border border-slate-200 dark:border-[#2A2721] py-3 px-2">
             <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
-              Bạn
+              {tr("Bạn")}
             </div>
-            <div className="font-display text-4xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums mt-0.5">
+            <div className="font-score text-4xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums mt-0.5">
               {me}
             </div>
           </div>
@@ -167,15 +167,15 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                   : 'bg-[#D6B25E]/20 text-[#8A6A22] border-[#D6B25E]/50 dark:text-[#F0D68C]'
               }`}
             >
-              {finished ? (me > opp ? 'Thắng trận' : 'Thua trận') : `Ván ${draft.rounds.length + 1}`}
+              {finished ? (me > opp ? tr("Thắng trận") : tr("Thua trận")) : tr("Ván {0}", draft.rounds.length + 1)}
             </span>
           </div>
 
           <div className="rounded bg-[#FAF7F0] dark:bg-[#151515] border border-[#D5CCB9] dark:border-[#2A2721] py-3 px-2">
             <div className="text-[11px] font-semibold uppercase tracking-wide text-rose-600 dark:text-rose-400">
-              Đối thủ
+              {tr("Đối thủ")}
             </div>
-            <div className="font-display text-4xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums mt-0.5">
+            <div className="font-score text-4xl text-[#1D1B17] dark:text-[#ECE8DE] tabular-nums mt-0.5">
               {opp}
             </div>
           </div>
@@ -187,7 +187,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
         <>
           <div className="space-y-2">
             <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Combo đang dùng: <span className="text-slate-900 dark:text-white">{selected?.name}</span>
+              {tr("Combo đang dùng:")}{' '}<span className="text-slate-900 dark:text-white">{selected?.name}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {draft.combos.map((c) => {
@@ -218,7 +218,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
           <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-[#2A2721]">
             <div className="space-y-1.5">
               <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                Bước 1 · Chọn bên thắng ván này
+                {tr("Bước 1 · Chọn bên thắng ván này")}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -231,7 +231,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                       : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] text-slate-700 dark:text-slate-300'
                   }`}
                 >
-                  ✓ Tôi thắng
+                  {tr("✓ Tôi thắng")}
                 </button>
                 <button
                   type="button"
@@ -243,7 +243,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                       : 'bg-white dark:bg-[#151515] border-slate-200 dark:border-[#2A2721] text-slate-700 dark:text-slate-300'
                   }`}
                 >
-                  ✕ Đối thủ thắng
+                  {tr("✕ Đối thủ thắng")}
                 </button>
               </div>
             </div>
@@ -251,7 +251,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-600 dark:text-slate-300">
-                  Bước 2 · Chọn kiểu Finish
+                  {tr("Bước 2 · Chọn kiểu Finish")}
                 </span>
                 <span
                   className={
@@ -260,7 +260,7 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                       : 'font-semibold text-rose-600 dark:text-rose-400'
                   }
                 >
-                  Đang cộng điểm cho: {winner === 'me' ? 'Bạn' : 'Đối thủ'}
+                  {tr("Đang cộng điểm cho:")}{' '}{winner === 'me' ? tr("Bạn") : tr("Đối thủ")}
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -272,10 +272,10 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
                     className="min-h-[48px] rounded-lg border border-slate-200 dark:border-[#2A2721] bg-white dark:bg-[#151515] hover:border-[#F0D68C] px-3 py-2 flex flex-col items-center justify-center transition cursor-pointer"
                   >
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
-                      {f === 'Draw' ? 'Hòa' : f}
+                      {f === 'Draw' ? tr("Hòa") : f}
                     </span>
                     <span className="text-[11px] font-semibold text-[#8A6A22] dark:text-[#D6B25E] tabular-nums">
-                      +{FINISH_POINTS[f]} điểm
+                      +{FINISH_POINTS[f]}{' '}{tr("điểm")}
                     </span>
                   </button>
                 ))}
@@ -313,18 +313,18 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
             className="btn-secondary !min-h-[40px] !px-3 !text-xs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Hoàn tác ván cuối
+            {tr("Hoàn tác ván cuối")}
           </button>
           <button
             type="button"
             onClick={() => {
-              if (!draft.rounds.length || window.confirm('Bỏ các ván trong trận nháp?'))
+              if (!draft.rounds.length || window.confirm(tr("Bỏ các ván trong trận nháp?")))
                 onDraft(undefined);
             }}
             className="btn-secondary !min-h-[40px] !px-3 !text-xs text-rose-600 dark:text-rose-400"
           >
             <X className="w-3.5 h-3.5" />
-            Bỏ trận nháp
+            {tr("Bỏ trận nháp")}
           </button>
         </div>
 
@@ -348,8 +348,8 @@ export function FieldLogger({ draft, decks, combos, onDraft, onFinish }: Props) 
         >
           <Save className="w-4 h-4" />
           {target && !finished
-            ? `Cần đạt ${target}đ để lưu`
-            : `Lưu trận (${me}–${opp})`}
+            ? tr("Cần đạt {0}đ để lưu", target)
+            : tr("Lưu trận ({0}–{1})", me, opp)}
         </button>
       </div>
     </section>

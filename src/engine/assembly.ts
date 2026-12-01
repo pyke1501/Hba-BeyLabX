@@ -1,5 +1,6 @@
 import { CX_ASSIST_BLADES, CX_LOCK_CHIPS, CX_OVER_BLADES, catalogueById, matchesPart } from '../data/parts';
 import { BeyCombo, BitPart, BladePart, RatchetPart, UserInventory } from '../types/beyblade';
+import { hasPartOverlap } from './benchmark';
 
 type Part = { id: string; name: string; weightGrams?: number; shortCode?: string };
 type Build = Pick<
@@ -95,6 +96,7 @@ export function inspectAssembly(build: Build, parts: Catalogue, inventory: UserI
       : blade?.line === 'UX' || build.line === 'UX'
         ? 'UX'
         : 'BX';
+  const valid = !incompatible && unknown.length === 0;
   return {
     blade,
     ratchet,
@@ -110,8 +112,27 @@ export function inspectAssembly(build: Build, parts: Catalogue, inventory: UserI
     knownWeightGrams,
     missingWeightParts,
     configKind,
-    available: !incompatible && !unknown.length && !missing.length,
+    valid,
+    available: valid && missing.length === 0,
   };
+}
+
+export function validateDeck(
+  members: (BeyCombo | undefined)[],
+  parts: Catalogue,
+  inventory: UserInventory,
+) {
+  const combos = members.filter((combo): combo is BeyCombo => !!combo);
+  if (members.length !== 3 || combos.length !== 3)
+    return { valid: false, reason: 'Vui lòng chọn đủ 3 combo.' };
+  if (new Set(combos.map((combo) => combo.id)).size !== 3)
+    return { valid: false, reason: 'Không được chọn trùng cùng 1 combo.' };
+  const invalid = combos.find((combo) => !inspectAssembly(combo, parts, inventory).valid);
+  if (invalid)
+    return { valid: false, reason: `Combo “${invalid.name}” thiếu linh kiện hoặc không tương thích.` };
+  if (combos.some((combo, i) => combos.slice(i + 1).some((other) => hasPartOverlap(combo, other))))
+    return { valid: false, reason: 'Vi phạm luật 3on3: có Blade, Ratchet hoặc Bit bị trùng.' };
+  return { valid: true, reason: 'Hợp lệ chuẩn giải đấu 3on3 (0 part trùng).' };
 }
 
 export function describeComboAssembly(build: Build, parts: Catalogue, inventory: UserInventory) {

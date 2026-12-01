@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Compass, Home, Moon, PackageCheck, Sun, Swords, Wrench } from 'lucide-react';
+import { useLanguage } from './i18n/Language';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { CircleUserRound, Compass, Home, LogIn, Moon, PackageCheck, Sun, Swords, Wrench } from 'lucide-react';
 import { BuilderView } from './components/BuilderView';
+import { CloudDataPanel } from './components/CloudDataPanel';
 import { ComparisonView } from './components/ComparisonView';
 import { DashboardView } from './components/DashboardView';
 import { FieldLogger } from './components/FieldLogger';
@@ -14,7 +16,9 @@ import {
   loadAppState,
   saveAppState,
 } from './db/storage';
-import { enoughModules, inspectAssembly } from './engine/assembly';
+import { CLOUD_LOGIN, readCloudSession, type CloudSession } from './db/cloud';
+import { useCloudBackup } from './db/useCloudBackup';
+import { enoughModules, inspectAssembly, validateDeck } from './engine/assembly';
 import {
   computeComboBenchmarks,
   computePartBenchmarks,
@@ -33,9 +37,43 @@ import {
 type NavTab = 'dashboard' | 'builder' | 'matches' | 'meta' | 'inventory';
 
 export const App: React.FC = () => {
+  const { t: tr } = useLanguage();
+  const [session, setSession] = useState<CloudSession>({ status: 'checking' });
+  useEffect(() => {
+    let alive = true;
+    let request = 0;
+    const refresh = () => {
+      const id = ++request;
+      void readCloudSession().then((result) => {
+        if (alive && request === id) setSession(result);
+      });
+    };
+    refresh();
+    window.addEventListener('online', refresh);
+    window.addEventListener('offline', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('offline', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+  const signedOut = useCallback(() => setSession({ status: 'guest' }), []);
+  if (session.status === 'checking') return (
+    <div className="min-h-screen grid place-items-center text-sm">{tr('Đang tải dữ liệu BeyLab X...')}</div>
+  );
+  return <Workspace key={session.account?.id ?? 'guest'} session={session} onSignOut={signedOut} />;
+};
+
+function Workspace({ session, onSignOut }: { session: CloudSession; onSignOut: () => void }) {
+  const { language, toggleLanguage, t: tr } = useLanguage();
+  const accountId = session.account?.id;
   const [state, setState] = useState<AppPersistedState | null>(null);
   const [ownedOnly, setOwnedOnly] = useState(false);
-  const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<NavTab>(() =>
+    new URLSearchParams(window.location.search).has('cloud') ? 'inventory' : 'dashboard',
+  );
   const [openLoggerOnMatchTab, setOpenLoggerOnMatchTab] = useState(false);
   const [pendingScrollTarget, setPendingScrollTarget] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -64,20 +102,20 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     let mounted = true;
-    void loadAppState().then((loaded) => {
+    void loadAppState(accountId).then((loaded) => {
       if (mounted) setState(loaded);
     });
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [accountId]);
 
   useEffect(() => {
     if (state)
-      void saveAppState(state).catch(() =>
-        setToast('Chưa lưu được dữ liệu trên thiết bị. Hãy xuất bản sao lưu.'),
+      void saveAppState(state, accountId).catch(() =>
+        setToast("Chưa lưu được dữ liệu trên thiết bị. Hãy xuất bản sao lưu."),
       );
-  }, [state]);
+  }, [state, accountId]);
 
   useEffect(() => {
     if (!pendingScrollTarget) return;
@@ -89,9 +127,17 @@ export const App: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [activeTab, pendingScrollTarget]);
 
-  const updateState = (updater: (prev: AppPersistedState) => AppPersistedState) => {
+  const replaceState = useCallback((updater: (prev: AppPersistedState) => AppPersistedState) => {
     setState((prev) => (prev ? updater(prev) : prev));
+  }, []);
+  const updateState = (updater: (prev: AppPersistedState) => AppPersistedState) => {
+    replaceState((prev) => {
+      const next = updater(prev);
+      return prev.cloudRevision === undefined || next === prev
+        ? next : { ...next, cloudRevision: prev.cloudRevision, cloudDirty: true };
+    });
   };
+  const cloud = useCloudBackup(session, state, replaceState, onSignOut);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -121,7 +167,10 @@ export const App: React.FC = () => {
       state.combos.map((c) => [c.id, inspectAssembly(c, parts, state.inventory)]),
     );
     const candidates = benchmarks.filter(
-      (b) => available.has(b.comboId) && (!ownedOnly || available.get(b.comboId)?.available),
+      (b) => {
+        const assembly = available.get(b.comboId);
+        return assembly?.valid && (!ownedOnly || assembly.available);
+      },
     );
     return recommendBest3on3Deck(
       candidates,
@@ -138,7 +187,7 @@ export const App: React.FC = () => {
   if (!state) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-500 dark:text-slate-400 text-sm">
-        Đang tải dữ liệu BeyLab X...
+        {tr("Đang tải dữ liệu BeyLab X...")}
       </div>
     );
   }
@@ -152,9 +201,10 @@ export const App: React.FC = () => {
   const handleAddMatch = (match: MatchRecord) => {
     updateState((prev) => ({
       ...prev,
+      matchDraft: undefined,
       matches: [match, ...prev.matches],
     }));
-    showToast(`Đã lưu trận đấu (${match.myScore} – ${match.opponentScore}).`);
+    showToast(tr("Đã lưu trận đấu ({0} – {1}).", match.myScore, match.opponentScore));
   };
 
   const handleDeleteMatch = (matchId: string) => {
@@ -162,11 +212,12 @@ export const App: React.FC = () => {
       ...prev,
       matches: prev.matches.filter((m) => m.id !== matchId),
     }));
-    showToast('Đã xóa trận đấu.');
+    showToast(tr("Đã xóa trận đấu."));
   };
 
   const handleSaveMetaCombo = (metaCombo: MetaComboEntry) => {
-    const { blade, ratchet, bit, weight } = inspectAssembly(metaCombo, parts, state.inventory);
+    const { blade, ratchet, bit, weight, valid } = inspectAssembly(metaCombo, parts, state.inventory);
+    if (!valid) return;
     const newCombo: BeyCombo = {
       id: `combo-${Date.now()}`,
       name: metaCombo.name,
@@ -193,7 +244,7 @@ export const App: React.FC = () => {
       ...prev,
       combos: [newCombo, ...prev.combos],
     }));
-    showToast(`Đã lưu "${metaCombo.name}" vào danh sách combo.`);
+    showToast(tr("Đã lưu \"{0}\" vào danh sách combo.", metaCombo.name));
   };
 
   const handleUpdateMetaSnapshot = (snapshot: MetaSnapshot, feedUrl?: string) => {
@@ -202,7 +253,7 @@ export const App: React.FC = () => {
       metaSnapshot: snapshot,
       metaFeedUrl: feedUrl !== undefined ? feedUrl : prev.metaFeedUrl,
     }));
-    showToast(`Đã cập nhật Meta ${snapshot.version}.`);
+    showToast(tr("Đã cập nhật Meta {0}.", snapshot.version));
   };
 
   const handleAddCombo = (combo: BeyCombo) => {
@@ -210,13 +261,13 @@ export const App: React.FC = () => {
       ...prev,
       combos: [combo, ...prev.combos],
     }));
-    showToast(`Đã lưu combo "${combo.name}".`);
+    showToast(tr("Đã lưu combo \"{0}\".", combo.name));
   };
 
   const handleDeleteCombo = (id: string) => {
     if (
       state.decks.some((d) => d.comboIds.includes(id)) &&
-      !window.confirm('Xóa combo và các deck đang sử dụng combo này?')
+      !window.confirm(tr("Xóa combo và các deck đang sử dụng combo này?"))
     )
       return;
     updateState((prev) => ({
@@ -232,7 +283,7 @@ export const App: React.FC = () => {
         ),
       })),
     }));
-    showToast('Đã xóa combo.');
+    showToast(tr("Đã xóa combo."));
   };
 
   const handleAddDeck = (deck: Deck3on3) => {
@@ -240,7 +291,7 @@ export const App: React.FC = () => {
       ...prev,
       decks: [deck, ...prev.decks],
     }));
-    showToast(`Đã lưu Deck "${deck.name}".`);
+    showToast(tr("Đã lưu Deck \"{0}\".", deck.name));
   };
 
   const handleDeleteDeck = (id: string) => {
@@ -293,12 +344,14 @@ export const App: React.FC = () => {
   };
 
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: 'Trang chủ', icon: <Home className="w-4 h-4" /> },
-    { id: 'builder', label: 'Lắp combo', icon: <Wrench className="w-4 h-4" /> },
-    { id: 'matches', label: 'Ghi trận', icon: <Swords className="w-4 h-4" /> },
+    { id: 'dashboard', label: tr("Trang chủ"), icon: <Home className="w-4 h-4" /> },
+    { id: 'builder', label: tr("Lắp combo"), icon: <Wrench className="w-4 h-4" /> },
+    { id: 'matches', label: tr("Ghi trận"), icon: <Swords className="w-4 h-4" /> },
     { id: 'meta', label: 'Meta', icon: <Compass className="w-4 h-4" /> },
-    { id: 'inventory', label: 'Kho', icon: <PackageCheck className="w-4 h-4" /> },
+    { id: 'inventory', label: tr('Kho'), icon: <PackageCheck className="w-4 h-4" /> },
   ];
+  const accountLabel = tr(session.status === 'guest' ? 'Đăng nhập bằng Google' : 'Tài khoản');
+  const accountControl = 'inline-flex h-9 items-center gap-1.5 rounded border border-[#2B2822] px-2 text-xs font-semibold text-[#D6B25E] hover:border-[#D6B25E]/60 hover:text-[#F0D68C]';
 
   return (
     <div className="relative min-h-screen pb-24 md:pb-10">
@@ -310,7 +363,7 @@ export const App: React.FC = () => {
           <button
             type="button"
             onClick={() => navigateTo('dashboard')}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
+            className="flex min-w-0 items-center gap-2.5 text-left cursor-pointer"
           >
             <img
               src={import.meta.env.BASE_URL + 'hba-logo.png'}
@@ -319,18 +372,13 @@ export const App: React.FC = () => {
               height={36}
               className="w-9 h-9 rounded border border-[#D6B25E]/45 bg-[#0C0C0C] object-contain shrink-0"
             />
-            <div className="flex items-baseline gap-2.5">
-              <span className="font-display text-[#D6B25E] text-base tracking-wide">
-                HBA BeyLab X
-              </span>
-              <span className="hidden sm:inline text-[11px] uppercase tracking-[0.18em] text-[#8B867B] tabular-nums">
-                Meta {state.metaSnapshot.version}
-              </span>
-            </div>
+            <span className="font-display truncate text-[#D6B25E] text-xl leading-none">
+              HBA BeyLab X
+            </span>
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+          <nav className="hidden md:flex items-center gap-1" aria-label={tr("Điều hướng chính")}>
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -352,16 +400,45 @@ export const App: React.FC = () => {
             })}
           </nav>
 
-          {/* Theme Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsDark((d) => !d)}
-            className="p-2 rounded border border-[#2B2822] text-[#A9A295] hover:text-[#F0D68C] hover:border-[#D6B25E]/60 hover:bg-[#151515] transition cursor-pointer"
-            title={isDark ? 'Chuyển sang nền Kem Giấy Sáng' : 'Chuyển sang nền Đen Than Tối'}
-            aria-label="Đổi giao diện Sáng/Tối"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {session.status === 'guest' ? (
+              <a className={accountControl} href={CLOUD_LOGIN} aria-label={accountLabel} title={accountLabel}>
+                <LogIn aria-hidden="true" className="h-4 w-4" />
+                <span className="hidden xl:inline">{tr('Đăng nhập')}</span>
+              </a>
+            ) : (
+              <button
+                className={`${accountControl} cursor-pointer`}
+                type="button"
+                onClick={() => navigateTo('inventory', { scrollToId: 'cloud-data' })}
+                aria-label={accountLabel}
+                title={accountLabel}
+              >
+                <CircleUserRound aria-hidden="true" className="h-4 w-4" />
+                <span className="hidden xl:inline">{accountLabel}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              className="rounded border border-[#2B2822] px-2 py-2 text-xs font-semibold text-[#ECE8DE] hover:border-[#D6B25E]/60 hover:text-[#F0D68C]"
+              aria-label={tr('Đổi ngôn ngữ sang tiếng Anh')}
+              title={tr('Đổi ngôn ngữ sang tiếng Anh')}
+            >
+              <span lang="vi" className={language === 'vi' ? 'text-[#F0D68C]' : 'text-[#A9A295]'}>VI</span>
+              <span aria-hidden="true" className="mx-1 text-[#A9A295]">/</span>
+              <span lang="en" className={language === 'en' ? 'text-[#F0D68C]' : 'text-[#A9A295]'}>EN</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsDark((d) => !d)}
+              className="p-2 rounded border border-[#2B2822] text-[#A9A295] hover:text-[#F0D68C] hover:border-[#D6B25E]/60 hover:bg-[#151515] transition cursor-pointer"
+              title={isDark ? tr("Chuyển sang nền Kem Giấy Sáng") : tr("Chuyển sang nền Đen Than Tối")}
+              aria-label={tr("Đổi giao diện Sáng/Tối")}
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -381,7 +458,7 @@ export const App: React.FC = () => {
               onQuickLogMatch={() => navigateTo('matches', { openLogger: true })}
               onOpenBuilder={() => navigateTo('builder')}
               onOpenDecks={() => navigateTo('builder', { scrollToId: 'deck-3on3' })}
-              onOpenData={() => navigateTo('inventory', { scrollToId: 'data-management' })}
+              onOpenData={() => navigateTo('inventory', { scrollToId: 'cloud-data' })}
               onSaveRecommendedDeck={handleSaveRecommendedDeck}
             />
             <ComparisonView
@@ -396,6 +473,7 @@ export const App: React.FC = () => {
           <div className="space-y-5">
             <FieldLogger
               draft={state.fieldDraft}
+              validateMembers={(members) => validateDeck(members, parts, state.inventory).valid}
               decks={state.decks}
               combos={state.combos}
               onDraft={(fieldDraft) => updateState((prev) => ({ ...prev, fieldDraft }))}
@@ -408,6 +486,8 @@ export const App: React.FC = () => {
               }
             />
             <MatchTrackerView
+              draft={state.matchDraft}
+              onDraft={(update) => updateState((prev) => ({ ...prev, matchDraft: update(prev.matchDraft) }))}
               onEditMatch={(record) =>
                 updateState((prev) => ({
                   ...prev,
@@ -452,7 +532,12 @@ export const App: React.FC = () => {
         )}
 
         {activeTab === 'inventory' && (
-          <InventoryDataView
+          <div className="space-y-5">
+            <div id="cloud-data" className="scroll-mt-20">
+              <CloudDataPanel session={session} cloud={cloud}
+                linked={state.cloudRevision !== undefined} dirty={state.cloudDirty === true} />
+            </div>
+            <InventoryDataView
             onQuantity={(id, quantity) =>
               updateState((prev) => ({
                 ...prev,
@@ -478,13 +563,14 @@ export const App: React.FC = () => {
             onClearMatchesOnly={() => {
               updateState((prev) => ({ ...prev, matches: [] }));
             }}
-          />
+            />
+          </div>
         )}
       </main>
 
       {/* Mobile Bottom Nav */}
       <nav
-        aria-label="Điều hướng di động"
+        aria-label={tr("Điều hướng di động")}
         className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#262626] bg-[#0C0C0C]/95 backdrop-blur-md grid grid-cols-5"
       >
         {navItems.map((item) => {
@@ -514,11 +600,11 @@ export const App: React.FC = () => {
           role="status"
           className="fixed bottom-20 md:bottom-6 right-4 z-40 rounded border border-[#D6B25E]/60 bg-[#151515] text-[#ECE8DE] px-4 py-2.5 shadow-xl text-xs font-medium"
         >
-          {toast}
+          {tr(toast)}
         </div>
       )}
     </div>
   );
-};
+}
 
 export default App;

@@ -13,7 +13,7 @@ import {
   searchPart,
 } from '../data/parts';
 import { comparable, compareRounds, comparisonChoices, configKey } from './comparison';
-import { describeComboAssembly, enoughModules, inspectAssembly } from './assembly';
+import { describeComboAssembly, enoughModules, inspectAssembly, validateDeck } from './assembly';
 import {
   computeComboBenchmarks,
   recommendBest3on3Deck,
@@ -29,6 +29,30 @@ const b = { ...a, id: 'variant', bitId: 'bit-needle', bitName: 'Needle' };
 const filters = { stadium: '', opponent: '', shared: false, from: '', until: '' };
 
 describe('Kho và deck theo sở hữu', () => {
+  it('accepts a valid deck without owned parts and rejects a legacy combo missing a slot', () => {
+    const members = state.decks[0].comboIds.map((id) => state.combos.find((combo) => combo.id === id)!);
+    const empty = { ownedBladeIds: [], ownedRatchetIds: [], ownedBitIds: [] };
+    expect(validateDeck(members, catalogue, empty).valid).toBe(true);
+    const incomplete = { ...members[0], line: 'CX' as const, bladeId: 'blade-cx-ragnarage',
+      bladeName: 'Rage', cxLockChip: 'Ragna', cxAssistBlade: 'Free' };
+    expect(validateDeck([incomplete, ...members.slice(1)], catalogue, empty).valid).toBe(false);
+  });
+
+  it('finds a legal deck even when the first twenty ranked combos overlap', () => {
+    const [first, second, third] = computeComboBenchmarks(
+      state.combos, state.matches, state.metaSnapshot,
+    ).filter((entry) => state.decks[0].comboIds.includes(entry.comboId));
+    const candidates = Array.from({ length: 20 }, (_, index) => ({
+      ...first, comboId: `candidate-${index}`, roundsPlayed: 10, wilsonScore: 90 - index,
+    }));
+    const deck = recommendBest3on3Deck([...candidates,
+      { ...second, roundsPlayed: 5, wilsonScore: 40 },
+      { ...third, roundsPlayed: 5, wilsonScore: 39 },
+    ]);
+    expect(deck?.combos.map((entry) => entry.comboId)).toEqual([
+      'candidate-0', second.comboId, third.comboId,
+    ]);
+  });
   it('tính đủ trọng lượng CX và chỉ ra chính xác module thiếu', () => {
     const cx = state.metaSnapshot.combos.find((c) => c.cxLockChip === 'Emperor (Metal)')!;
     const item = inspectAssembly(cx, catalogue, state.inventory);

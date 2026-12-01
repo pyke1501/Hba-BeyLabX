@@ -1,9 +1,14 @@
 node_modules/
 dist/
 dist-ssr/
+dist-server/
+/data/
 *.local
 .env
 .env.*
+!.env.example
+.dev.vars
+.dev.vars.*
 tsconfig.tsbuildinfo
 .DS_Store
 Thumbs.db
