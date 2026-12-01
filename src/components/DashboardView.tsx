@@ -1,0 +1,826 @@
+import React, { useMemo, useState } from 'react';
+import {
+  BarChart3,
+  Database,
+  Layers,
+  Plus,
+  Swords,
+  Trophy,
+  Wrench,
+} from 'lucide-react';
+import { BIT_PARTS, BLADE_PARTS, CATALOGUE, RATCHET_PARTS } from '../data/parts';
+import { stadiumLabel } from '../data/stadiums';
+import { DEFAULT_INVENTORY } from '../db/storage';
+import { describeComboAssembly } from '../engine/assembly';
+import {
+  BeyArchetype,
+  BeyCombo,
+  ComboBenchmark,
+  Deck3on3,
+  MatchRecord,
+  PartBenchmark,
+  RecommendedDeck3on3,
+} from '../types/beyblade';
+import { ArchetypeDot, FinishBadge, LineTag, TierBadge } from './Badges';
+import { ConfigKindTag, ExpandableComboDetails } from './ComboAssemblyBreakdown';
+import { PartImage } from './PartImage';
+
+interface DashboardViewProps {
+  ownedOnly: boolean;
+  onOwnedOnly: (value: boolean) => void;
+  benchmarks: ComboBenchmark[];
+  partBenchmarks: PartBenchmark[];
+  recommendedDeck: RecommendedDeck3on3 | null;
+  matches: MatchRecord[];
+  combos: BeyCombo[];
+  decks: Deck3on3[];
+  onQuickLogMatch: () => void;
+  onOpenBuilder: () => void;
+  onOpenDecks: () => void;
+  onOpenData: () => void;
+  onSaveRecommendedDeck: (deck: RecommendedDeck3on3) => void;
+}
+
+type SortKey = 'wilsonScore' | 'rawWinRate' | 'netPointDiff' | 'roundsPlayed';
+
+const partIdByTypeAndName = new Map<string, string>();
+for (const part of CATALOGUE) {
+  const kind =
+    part.kind === 'ratchet' || part.kind === 'fusion'
+      ? 'Ratchet'
+      : part.kind === 'bit'
+        ? 'Bit'
+        : 'Blade';
+  const key = `${kind}:${part.name.toLowerCase()}`;
+  if (!partIdByTypeAndName.has(key)) {
+    partIdByTypeAndName.set(key, part.id);
+  }
+}
+
+export const DashboardView: React.FC<DashboardViewProps> = ({
+  ownedOnly,
+  onOwnedOnly,
+  benchmarks,
+  partBenchmarks,
+  recommendedDeck,
+  matches,
+  combos,
+  decks,
+  onQuickLogMatch,
+  onOpenBuilder,
+  onOpenDecks,
+  onOpenData,
+  onSaveRecommendedDeck,
+}) => {
+  const [sortBy, setSortBy] = useState<SortKey>('wilsonScore');
+  const [selectedComboId, setSelectedComboId] = useState<string | null>(null);
+  const [partFilter, setPartFilter] = useState<'Blade' | 'Ratchet' | 'Bit'>('Blade');
+
+  const comboById = useMemo(() => new Map(combos.map((c) => [c.id, c])), [combos]);
+
+  const latestMatch = useMemo(() => {
+    if (matches.length === 0) return null;
+    return [...matches].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    )[0];
+  }, [matches]);
+
+  const latestDeck = useMemo(() => {
+    if (decks.length === 0) return null;
+    return [...decks].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    )[0];
+  }, [decks]);
+
+  const playedBenchmarks = useMemo(
+    () => benchmarks.filter((b) => b.roundsPlayed > 0),
+    [benchmarks],
+  );
+
+  const sortedBenchmarks = useMemo(() => {
+    const copy = [...playedBenchmarks];
+    copy.sort((a, b) => {
+      if (sortBy === 'wilsonScore') return b.wilsonScore - a.wilsonScore;
+      if (sortBy === 'rawWinRate') return b.rawWinRate - a.rawWinRate;
+      if (sortBy === 'netPointDiff') return b.netPointDiff - a.netPointDiff;
+      return b.roundsPlayed - a.roundsPlayed;
+    });
+    return copy;
+  }, [playedBenchmarks, sortBy]);
+
+  const topCombo = sortedBenchmarks[0] ?? null;
+  const topComboRecord = topCombo ? comboById.get(topCombo.comboId) : undefined;
+
+  const selectedCombo = useMemo(() => {
+    if (selectedComboId) {
+      return playedBenchmarks.find((b) => b.comboId === selectedComboId) ?? topCombo;
+    }
+    return topCombo;
+  }, [playedBenchmarks, selectedComboId, topCombo]);
+
+  const globalStats = useMemo(() => {
+    const totalMatches = matches.length;
+    const wonMatches = matches.filter((m) => m.winner === 'me').length;
+    const totalRounds = matches.reduce((sum, m) => sum + m.rounds.length, 0);
+    const wonRounds = matches.reduce(
+      (sum, m) => sum + m.rounds.filter((r) => r.winner === 'me').length,
+      0,
+    );
+    const xtremeCount = matches.reduce(
+      (sum, m) =>
+        sum + m.rounds.filter((r) => r.winner === 'me' && r.finishType === 'Xtreme').length,
+      0,
+    );
+    return {
+      totalMatches,
+      matchWinRate: totalMatches > 0 ? (wonMatches / totalMatches) * 100 : 0,
+      totalRounds,
+      roundWinRate: totalRounds > 0 ? (wonRounds / totalRounds) * 100 : 0,
+      xtremeCount,
+    };
+  }, [matches]);
+
+  const filteredParts = useMemo(
+    () => partBenchmarks.filter((p) => p.partType === partFilter).slice(0, 8),
+    [partBenchmarks, partFilter],
+  );
+
+  const scrollToBenchmark = () => {
+    const el = document.getElementById('benchmark-section');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Compact Header + Primary Actions */}
+      <section className="panel space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Trung tâm thi đấu BeyLab X
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Ghi điểm tại sân, lắp combo BX/UX/CX và theo dõi tỉ lệ thắng thực tế.
+            </p>
+          </div>
+
+          {/* Two prominent actions: Ghi trận & Lắp combo */}
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onQuickLogMatch}
+              className="btn-primary w-full sm:w-auto"
+            >
+              <Swords className="w-4 h-4" />
+              Ghi trận
+            </button>
+            <button
+              type="button"
+              onClick={onOpenBuilder}
+              className="btn-secondary w-full sm:w-auto"
+            >
+              <Wrench className="w-4 h-4" />
+              Lắp combo
+            </button>
+          </div>
+        </div>
+
+        {/* Clear Quick Access Links: Deck 3on3, Benchmark, Quản lý dữ liệu */}
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200 dark:border-[#2a303d]">
+          <button
+            type="button"
+            onClick={onOpenDecks}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-50 dark:bg-[#1f242e] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2f81ff] transition cursor-pointer"
+          >
+            <Layers className="w-3.5 h-3.5 text-[#2f81ff]" />
+            Deck 3on3 ({decks.length})
+          </button>
+          <button
+            type="button"
+            onClick={scrollToBenchmark}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-50 dark:bg-[#1f242e] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2f81ff] transition cursor-pointer"
+          >
+            <BarChart3 className="w-3.5 h-3.5 text-[#2f81ff]" />
+            Benchmark ({playedBenchmarks.length} combo)
+          </button>
+          <button
+            type="button"
+            onClick={onOpenData}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-50 dark:bg-[#1f242e] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#2f81ff] transition cursor-pointer"
+          >
+            <Database className="w-3.5 h-3.5 text-[#2f81ff]" />
+            Quản lý dữ liệu
+          </button>
+        </div>
+      </section>
+
+      {/* Recent Activity: Latest Match + Recent Deck 3on3 */}
+      {(latestMatch || latestDeck) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {latestMatch && (
+            <section className="panel flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#2a303d]">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Trận gần nhất
+                </h2>
+                <span
+                  className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                    latestMatch.winner === 'me'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : latestMatch.winner === 'opponent'
+                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                        : 'bg-slate-200 dark:bg-[#232834] text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {latestMatch.winner === 'me'
+                    ? 'Thắng trận'
+                    : latestMatch.winner === 'opponent'
+                      ? 'Thua trận'
+                      : 'Hòa'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0 space-y-1">
+                  <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    {latestMatch.tag} · {stadiumLabel(latestMatch.stadium)}
+                  </div>
+                  <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                    {latestMatch.opponentName ? `Đối thủ: ${latestMatch.opponentName}` : 'Trận đấu cá nhân'}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {latestMatch.rounds.slice(0, 4).map((r) => (
+                      <FinishBadge key={r.id} finish={r.finishType} winner={r.winner} />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0 tabular-nums">
+                  <div className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    {latestMatch.myScore}–{latestMatch.opponentScore}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {latestMatch.rounds.length} ván
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {latestDeck && (
+            <section className="panel flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-[#2a303d]">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                  Deck 3on3 gần đây: {latestDeck.name}
+                </h2>
+                <button
+                  type="button"
+                  onClick={onOpenDecks}
+                  className="text-xs font-semibold text-[#1d6ff2] dark:text-[#4d97ff] hover:underline shrink-0 cursor-pointer"
+                >
+                  Xem Deck
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {latestDeck.comboIds.map((cid, idx) => {
+                  const combo = comboById.get(cid);
+                  const info = combo
+                    ? describeComboAssembly(
+                        combo,
+                        { blades: BLADE_PARTS, ratchets: RATCHET_PARTS, bits: BIT_PARTS },
+                        DEFAULT_INVENTORY,
+                      )
+                    : null;
+                  return (
+                    <div
+                      key={`${cid}-${idx}`}
+                      className="panel-inset flex flex-col items-center text-center gap-1.5 p-2.5"
+                    >
+                      <PartImage
+                        id={info?.thumbnailPartId ?? combo?.bladeId ?? ''}
+                        name={combo?.bladeName ?? `Slot ${idx + 1}`}
+                        size="sm"
+                      />
+                      {info?.thumbnailCaption && (
+                        <span className="text-[10px] text-slate-400">
+                          {info.thumbnailCaption}
+                        </span>
+                      )}
+                      <div className="flex flex-wrap items-center justify-center gap-1">
+                        {info && <ConfigKindTag kind={info.configKind} />}
+                        <span className="text-xs font-semibold text-slate-900 dark:text-white line-clamp-2 leading-tight">
+                          {combo?.name ?? cid}
+                        </span>
+                      </div>
+                      {info && <ExpandableComboDetails parts={info.orderedParts} />}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {/* Summary Metrics Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-slate-200 dark:border-[#2a303d] bg-white dark:bg-[#171a21] divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-[#2a303d]">
+        <div className="p-4">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Tổng số trận
+          </div>
+          <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+            <span className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              {globalStats.totalMatches}
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              ({globalStats.totalRounds} ván)
+            </span>
+          </div>
+        </div>
+
+        <div className="p-4">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Tỉ lệ thắng trận
+          </div>
+          <div className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
+            {globalStats.matchWinRate.toFixed(1)}%
+          </div>
+        </div>
+
+        <div className="p-4">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Tỉ lệ thắng ván
+          </div>
+          <div className="mt-1 text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums">
+            {globalStats.roundWinRate.toFixed(1)}%
+          </div>
+        </div>
+
+        <div className="p-4">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Xtreme Finish (+3đ)
+          </div>
+          <div className="mt-1 text-3xl font-extrabold tracking-tight text-[#1d6ff2] dark:text-[#4d97ff] tabular-nums">
+            {globalStats.xtremeCount}
+          </div>
+        </div>
+      </div>
+
+      {/* Top Personal Combo & Recommended 3on3 Deck */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="panel p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#2a303d]">
+              <div className="flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-amber-500" />
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Combo hiệu quả nhất
+                </h2>
+              </div>
+              {topCombo && <TierBadge tier={topCombo.metaTier} />}
+            </div>
+
+            {topCombo ? (
+              <div className="mt-4 space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <PartImage
+                      id={topComboRecord?.bladeId ?? partIdByTypeAndName.get(`Blade:${topCombo.bladeName.toLowerCase()}`) ?? ''}
+                      name={topCombo.bladeName}
+                      size="md"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+                        {topCombo.comboName}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                        <LineTag line={topCombo.line} />
+                        <ArchetypeDot archetype={topCombo.archetype} />
+                        <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                          {topCombo.roundsWon}W–{topCombo.roundsLost}L ({topCombo.roundsPlayed} ván)
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0 tabular-nums">
+                    <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                      {topCombo.rawWinRate.toFixed(1)}%
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      Tin cậy {topCombo.wilsonScore.toFixed(1)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2 pt-1">
+                  {[
+                    { label: 'Xtreme +3', val: topCombo.finishCounts.Xtreme },
+                    { label: 'Burst +2', val: topCombo.finishCounts.Burst },
+                    { label: 'Over +2', val: topCombo.finishCounts.Over },
+                    { label: 'Spin +1', val: topCombo.finishCounts.Spin },
+                  ].map((item) => (
+                    <div key={item.label} className="panel-inset p-2.5 text-center">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {item.label}
+                      </div>
+                      <div className="text-base font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">
+                        {item.val}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="py-10 text-center space-y-3">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  Chưa có dữ liệu đấu cá nhân để xếp hạng combo.
+                </p>
+                <button type="button" onClick={onQuickLogMatch} className="btn-primary">
+                  <Plus className="w-4 h-4" />
+                  Ghi trận đầu tiên
+                </button>
+              </div>
+            )}
+          </div>
+
+          <p className="mt-4 pt-3 border-t border-slate-200 dark:border-[#2a303d] text-xs text-slate-500 dark:text-slate-400">
+            Xếp hạng theo Điểm Tin Cậy (Wilson 90% CI) để tránh lệch số liệu khi mẫu còn ít.
+          </p>
+        </div>
+
+        {/* Recommended 3on3 Deck */}
+        <div className="panel p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#2a303d]">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Đội hình 3on3 đề xuất
+              </h2>
+              <div className="flex items-center gap-3">
+                <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={ownedOnly}
+                    onChange={(e) => onOwnedOnly(e.target.checked)}
+                    className="accent-[#1d6ff2]"
+                  />
+                  Chỉ part tôi có
+                </label>
+                {recommendedDeck && (
+                  <button
+                    type="button"
+                    onClick={() => onSaveRecommendedDeck(recommendedDeck)}
+                    className="text-xs font-semibold text-[#1d6ff2] dark:text-[#4d97ff] hover:underline cursor-pointer"
+                  >
+                    Lưu Deck
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {recommendedDeck ? (
+              <div className="mt-3 divide-y divide-slate-200 dark:divide-[#2a303d]">
+                {recommendedDeck.combos.map((c, idx) => {
+                  const recCombo = comboById.get(c.comboId);
+                  const info = recCombo
+                    ? describeComboAssembly(
+                        recCombo,
+                        { blades: BLADE_PARTS, ratchets: RATCHET_PARTS, bits: BIT_PARTS },
+                        DEFAULT_INVENTORY,
+                      )
+                    : null;
+                  return (
+                    <div
+                      key={c.comboId}
+                      className="py-2.5 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-5 h-5 rounded-full bg-[#1d6ff2]/15 text-[#1d6ff2] dark:text-[#4d97ff] text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                            {idx + 1}
+                          </span>
+                          <div className="flex flex-col items-center gap-0.5 shrink-0">
+                            <PartImage
+                              id={recCombo?.bladeId ?? partIdByTypeAndName.get(`Blade:${c.bladeName.toLowerCase()}`) ?? ''}
+                              name={c.bladeName}
+                              size="sm"
+                            />
+                            {info?.thumbnailCaption && (
+                              <span className="text-[9px] text-slate-400 leading-tight">
+                                {info.thumbnailCaption}
+                              </span>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                                {c.comboName}
+                              </span>
+                              {info && <ConfigKindTag kind={info.configKind} />}
+                            </div>
+                            <div className="flex items-center gap-2 mt-0.5">
+                              <ArchetypeDot archetype={c.archetype} />
+                              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                                {c.roundsWon}/{c.roundsPlayed} ván
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0 tabular-nums">
+                          <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                            {c.rawWinRate.toFixed(0)}%
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {c.netPointDiff >= 0 ? '+' : ''}
+                            {c.netPointDiff.toFixed(2)} đ/ván
+                          </div>
+                        </div>
+                      </div>
+                      {info && <ExpandableComboDetails parts={info.orderedParts} />}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                {ownedOnly
+                  ? 'Cần 3 combo đã đấu, đủ linh kiện trong kho và không trùng part.'
+                  : 'Cần tối thiểu 3 combo khác nhau (không trùng linh kiện) có dữ liệu đấu.'}
+              </div>
+            )}
+          </div>
+
+          {recommendedDeck && (
+            <p className="mt-3 pt-3 border-t border-slate-200 dark:border-[#2a303d] text-xs text-slate-500 dark:text-slate-400">
+              {recommendedDeck.reason}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Benchmark Leaderboard + Matchup Inspector */}
+      <div id="benchmark-section" className="grid grid-cols-1 lg:grid-cols-3 gap-5 scroll-mt-20">
+        <div className="lg:col-span-2 panel p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Bảng xếp hạng Benchmark
+            </h2>
+
+            <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-100 dark:bg-[#101216] p-0.5">
+              {(
+                [
+                  { id: 'wilsonScore', label: 'Tin cậy' },
+                  { id: 'rawWinRate', label: 'Win %' },
+                  { id: 'netPointDiff', label: 'Hiệu số' },
+                  { id: 'roundsPlayed', label: 'Số ván' },
+                ] as { id: SortKey; label: string }[]
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSortBy(tab.id)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
+                    sortBy === tab.id
+                      ? 'bg-[#1d6ff2] text-white'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-[#2a303d] text-xs text-slate-500 dark:text-slate-400">
+                  <th className="py-2 pr-3 font-medium">#</th>
+                  <th className="py-2 px-2 font-medium">Combo</th>
+                  <th className="py-2 px-2 font-medium text-right">W-L</th>
+                  <th className="py-2 px-2 font-medium text-right">Win %</th>
+                  <th className="py-2 px-2 font-medium text-right">Tin cậy</th>
+                  <th className="py-2 pl-2 font-medium text-right">Hiệu số</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-[#2a303d] text-sm">
+                {sortedBenchmarks.map((b, index) => {
+                  const isSelected = selectedCombo?.comboId === b.comboId;
+                  return (
+                    <tr
+                      key={b.comboId}
+                      onClick={() => setSelectedComboId(b.comboId)}
+                      className={`cursor-pointer transition ${
+                        isSelected
+                          ? 'bg-[#1d6ff2]/10'
+                          : 'hover:bg-slate-50 dark:hover:bg-[#1f242e]'
+                      }`}
+                    >
+                      <td className="py-3 pr-3 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                        {index + 1}
+                      </td>
+                      <td className="py-3 px-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-slate-900 dark:text-white">
+                            {b.comboName}
+                          </span>
+                          <TierBadge tier={b.metaTier} />
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-2">
+                          <ArchetypeDot archetype={b.archetype} />
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
+                            {b.line}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-2 text-right text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                        {b.roundsWon}-{b.roundsLost}
+                      </td>
+                      <td className="py-3 px-2 text-right font-bold text-slate-900 dark:text-white tabular-nums">
+                        {b.rawWinRate.toFixed(1)}%
+                      </td>
+                      <td className="py-3 px-2 text-right text-xs font-semibold text-[#1d6ff2] dark:text-[#4d97ff] tabular-nums">
+                        {b.wilsonScore.toFixed(1)}
+                      </td>
+                      <td
+                        className={`py-3 pl-2 text-right text-xs font-semibold tabular-nums ${
+                          b.netPointDiff >= 0
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-rose-600 dark:text-rose-400'
+                        }`}
+                      >
+                        {b.netPointDiff >= 0 ? '+' : ''}
+                        {b.netPointDiff.toFixed(2)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {sortedBenchmarks.length === 0 && (
+              <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                Chưa có dữ liệu. Nhấn vào dòng combo sau khi ghi trận để xem thống kê.
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Selected Combo Matchup Breakdown */}
+        <div className="panel p-5">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white pb-3 border-b border-slate-200 dark:border-[#2a303d]">
+            Chi tiết đối đầu (Matchup)
+          </h2>
+
+          {selectedCombo ? (
+            <div className="mt-4 space-y-5">
+              <div>
+                <div className="text-sm font-bold text-slate-900 dark:text-white">
+                  {selectedCombo.comboName}
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                  Ghi TB {selectedCombo.avgPointsFor.toFixed(2)}đ · Mất TB{' '}
+                  {selectedCombo.avgPointsAgainst.toFixed(2)}đ / ván
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">
+                  Theo hệ đối thủ
+                </div>
+                <div className="space-y-2.5">
+                  {(['Attack', 'Stamina', 'Defense', 'Balance'] as BeyArchetype[]).map(
+                    (arch) => {
+                      const stat = selectedCombo.matchupsByArchetype[arch];
+                      return (
+                        <div key={arch} className="space-y-1">
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-700 dark:text-slate-200">{arch}</span>
+                            <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+                              {stat.played > 0
+                                ? `${stat.won}/${stat.played} (${stat.winRate.toFixed(0)}%)`
+                                : 'Chưa gặp'}
+                            </span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-slate-200 dark:bg-[#232834] overflow-hidden">
+                            <div
+                              className="h-full bg-[#1d6ff2] rounded-full"
+                              style={{ width: `${stat.played > 0 ? stat.winRate : 0}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    },
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                  Theo Blade đối thủ
+                </div>
+                {selectedCombo.matchupsByOpponentBlade.length > 0 ? (
+                  <div className="divide-y divide-slate-200 dark:divide-[#2a303d] max-h-48 overflow-y-auto">
+                    {selectedCombo.matchupsByOpponentBlade.map((opp) => (
+                      <div
+                        key={opp.opponentBlade}
+                        className="py-2 flex items-center justify-between text-xs"
+                      >
+                        <span className="text-slate-700 dark:text-slate-200">
+                          vs {opp.opponentBlade}
+                        </span>
+                        <span
+                          className={`font-semibold tabular-nums ${
+                            opp.winRate >= 50
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-rose-600 dark:text-rose-400'
+                          }`}
+                        >
+                          {opp.won}/{opp.played} ({opp.winRate.toFixed(0)}%)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Chưa có dữ liệu.</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+              Chọn một combo từ bảng bên cạnh để xem chi tiết.
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Part-Level Benchmarks */}
+      <div className="panel p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Hiệu suất từng linh kiện
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Tìm linh kiện và cặp ghép đạt tỉ lệ thắng cao nhất
+            </p>
+          </div>
+          <div className="inline-flex rounded-lg border border-slate-200 dark:border-[#2a303d] bg-slate-100 dark:bg-[#101216] p-0.5">
+            {(['Blade', 'Ratchet', 'Bit'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setPartFilter(t)}
+                className={`px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
+                  partFilter === t
+                    ? 'bg-[#1d6ff2] text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {filteredParts.map((part) => {
+            const partId = partIdByTypeAndName.get(`${part.partType}:${part.partName.toLowerCase()}`) ?? '';
+            return (
+              <div
+                key={`${part.partType}-${part.partName}`}
+                className="panel-inset p-3.5 space-y-2"
+              >
+                <div className="flex items-center gap-2.5">
+                  <PartImage id={partId} name={part.partName} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-semibold text-sm text-slate-900 dark:text-white truncate">
+                        {part.partName}
+                      </span>
+                      <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
+                        {part.rawWinRate.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                      {part.roundsWon}/{part.roundsPlayed} ván · Tin cậy {part.wilsonScore.toFixed(1)}
+                    </div>
+                  </div>
+                </div>
+                {part.bestPairing && (
+                  <div className="pt-2 border-t border-slate-200 dark:border-[#2a303d] text-xs text-slate-600 dark:text-slate-300">
+                    Hợp nhất: <span className="font-medium">{part.bestPairing}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {filteredParts.length === 0 && (
+            <div className="col-span-full py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+              Chưa có dữ liệu thống kê cho loại linh kiện này.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

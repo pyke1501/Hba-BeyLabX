@@ -1,0 +1,382 @@
+{
+  "version": "2026.12.2",
+  "lastUpdated": "2026-12-01",
+  "sourceLabel": "WBO / MetaBeys / Takara Tomy BX-54 & CX-20 Meta",
+  "combos": [
+    {
+      "id": "meta-wizard-rod-160-hexa",
+      "name": "Wizard Rod 1-60 Hexa",
+      "tier": "SS",
+      "line": "UX",
+      "archetype": "Stamina",
+      "spin": "Right",
+      "bladeName": "Wizard Rod",
+      "ratchetName": "1-60",
+      "bitName": "Hexa",
+      "metaSharePercent": 24.5,
+      "winCondition": "Trụ tâm chắc chắn, chống Burst & Over Finish cực tốt trước Attack, thắng Spin Finish ổn định.",
+      "strengths": [
+        "Tỉ lệ vào Top Cut cao nhất giải đấu",
+        "1-60 giúp bật ra khỏi Xtreme Zone khi bị đẩy sát mép",
+        "Hexa khóa độ nghiêng, không dễ bị lật"
+      ],
+      "counters": [
+        "Cobalt Dragoon 5-60/9-60 Elevate (cướp vòng quay)",
+        "Shark Scale 3-60 Low Rush góc phóng cực mạnh"
+      ],
+      "recommendedLaunch": "Phóng thẳng cân bằng hoặc nghiêng nhẹ 5-10° vào tâm sân",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Dễ",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-shark-scale-360-lr",
+      "name": "Shark Scale 3-60 Low Rush",
+      "tier": "SS",
+      "line": "UX",
+      "archetype": "Attack",
+      "spin": "Right",
+      "bladeName": "Shark Scale",
+      "ratchetName": "3-60",
+      "bitName": "Low Rush",
+      "metaSharePercent": 18.2,
+      "winCondition": "Xtreme Dash liên tục ở tầm thấp để đánh văng đối thủ vào Over/Xtreme Zone (2-3 điểm).",
+      "strengths": [
+        "Sức ép tấn công bền bỉ hơn Flat/Low Flat nhờ Low Rush",
+        "3-60 đồng bộ khối lượng 3 điểm cực mượt",
+        "Hạ gục được cả Stamina nặng nếu bắt trúng góc"
+      ],
+      "counters": [
+        "Silver Wolf 9-60 Free Ball/Hexa",
+        "Wizard Rod 1-60 Hexa (nếu miss đòn đầu)"
+      ],
+      "recommendedLaunch": "Tilt launch 20-25° hướng vào rail để cắt góc sớm",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Trung bình",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-wizard-rod-160-fb",
+      "name": "Wizard Rod 1-60 Free Ball",
+      "tier": "SS",
+      "line": "UX",
+      "archetype": "Stamina",
+      "spin": "Right",
+      "bladeName": "Wizard Rod",
+      "ratchetName": "1-60",
+      "bitName": "Free Ball",
+      "metaSharePercent": 11.4,
+      "winCondition": "Tối đa thời gian quay để thắng các kèo mirror Wizard Rod Hexa hoặc Silver Wolf.",
+      "strengths": [
+        "Thắng kèo Stamina thuần cực áp đảo",
+        "Free Ball giảm ma sát cuối trận rất tốt"
+      ],
+      "counters": [
+        "Dễ Burst hơn Hexa khi gặp Shark Scale / Aero Pegasus",
+        "Cobalt Dragoon Elevate"
+      ],
+      "recommendedLaunch": "Flat launch chính xác giữa tâm sân",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Dễ",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-cobalt-dragoon-560-e",
+      "name": "Cobalt Dragoon 5-60 Elevate",
+      "tier": "S",
+      "line": "BX",
+      "archetype": "Balance",
+      "spin": "Left",
+      "bladeName": "Cobalt Dragoon",
+      "ratchetName": "5-60",
+      "bitName": "Elevate",
+      "metaSharePercent": 13.6,
+      "winCondition": "Counter chuyên biệt Wizard Rod: quay trái hấp thụ lực quay và thắng LAD nhờ đĩa Elevate.",
+      "strengths": [
+        "Khắc tinh số 1 của các combo Stamina quay phải",
+        "5-60 nặng giúp giữ đà quay cuối trận"
+      ],
+      "counters": [
+        "Dễ tự Burst hoặc văng nếu gặp Attack cực gắt (Shark Scale / Phoenix Wing)",
+        "Đòi hỏi kiểm soát lực phóng để tránh tự Xtreme"
+      ],
+      "recommendedLaunch": "Phóng lực 70-80% hơi nghiêng để bám rìa rồi cướp spin",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Khó",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-aero-pegasus-160-r",
+      "name": "Aero Pegasus 1-60 Rush",
+      "tier": "S",
+      "line": "UX",
+      "archetype": "Attack",
+      "spin": "Right",
+      "bladeName": "Aero Pegasus",
+      "ratchetName": "1-60",
+      "bitName": "Rush",
+      "metaSharePercent": 8.9,
+      "winCondition": "Smash Attack 1-hit KO cực mạnh vào phần trên Ratchet đối thủ.",
+      "strengths": [
+        "Trọng lượng 38.2g tạo lực va chạm hàng đầu",
+        "Có thể dùng 1-50 để tăng tỷ lệ đánh trúng Ratchet đối thủ"
+      ],
+      "counters": [
+        "Wizard Rod Hexa góc phòng thủ tốt",
+        "Silver Wolf Hexa"
+      ],
+      "recommendedLaunch": "Flat launch lực tối đa (100% power)",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Trung bình",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-silver-wolf-960-fb",
+      "name": "Silver Wolf 9-60 Free Ball",
+      "tier": "S",
+      "line": "UX",
+      "archetype": "Defense",
+      "spin": "Right",
+      "bladeName": "Silver Wolf",
+      "ratchetName": "9-60",
+      "bitName": "Free Ball",
+      "metaSharePercent": 7.5,
+      "winCondition": "Vòng free-spin triệt tiêu đòn Attack và duy trì stamina ổn định trong 3on3.",
+      "strengths": [
+        "Giải phóng slot Wizard Rod hoặc giữ đội hình 2 Stamina/Defense",
+        "9-60 cực khó bị Burst"
+      ],
+      "counters": [
+        "Wizard Rod 1-60 Free Ball trong kèo quay lâu"
+      ],
+      "recommendedLaunch": "Phóng ổn định ở giữa sân",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Dễ",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-phoenix-wing-160-lr",
+      "name": "Phoenix Wing 1-60 Low Rush",
+      "tier": "S",
+      "line": "BX",
+      "archetype": "Attack",
+      "spin": "Right",
+      "bladeName": "Phoenix Wing",
+      "ratchetName": "1-60",
+      "bitName": "Low Rush",
+      "metaSharePercent": 6.4,
+      "winCondition": "Combo Attack giá trị cao, vừa nặng vừa đánh liên hoàn gắt.",
+      "strengths": [
+        "Dễ tiếp cận part, trọng lượng cao 38.8g",
+        "Rất mạnh trong kèo đối đầu Attack vs Balance"
+      ],
+      "counters": [
+        "Silver Wolf Hexa",
+        "Wizard Rod 1-60 Hexa"
+      ],
+      "recommendedLaunch": "Reverse X-Dash hoặc Drop Stall",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Trung bình",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-emperor-blast-760-r",
+      "name": "Emperor Blast Heavy 7-60 Rush",
+      "tier": "A",
+      "line": "CX",
+      "archetype": "Attack",
+      "spin": "Right",
+      "bladeName": "Emperor Blast",
+      "cxLockChip": "Emperor (Metal)",
+      "cxAssistBlade": "Heavy (H)",
+      "ratchetName": "7-60",
+      "bitName": "Rush",
+      "metaSharePercent": 4.3,
+      "winCondition": "Dòng CX siêu nặng (Metal Lock Chip + Heavy Assist + 7-60) lấy thịt đè người.",
+      "strengths": [
+        "Tổng trọng lượng vượt trội khó bị hất văng",
+        "Độ ổn định va chạm cao trước các combo nhẹ"
+      ],
+      "counters": [
+        "Mất tốc độ cuối trận trước Stamina"
+      ],
+      "recommendedLaunch": "Phóng thẳng dứt khoát bám X-Rail",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Trung bình",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-wyvern-hover-170-lr",
+      "name": "Wyvern Hover 1-70 Low Rush",
+      "tier": "A",
+      "line": "UX",
+      "archetype": "Balance",
+      "spin": "Right",
+      "bladeName": "Wyvern Hover",
+      "ratchetName": "1-70",
+      "bitName": "Low Rush",
+      "metaSharePercent": 3.1,
+      "winCondition": "Tấn công tầm trung có độ bật hồi từ X-Zone an toàn hơn Attack thuần.",
+      "strengths": [
+        "Ít tự KO hơn",
+        "Cắt góc smash hiệu quả"
+      ],
+      "counters": [
+        "Wizard Rod Free Ball"
+      ],
+      "recommendedLaunch": "Nghiêng 15° nhắm trung tâm",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Trung bình",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-tyranno-beat-560-p",
+      "name": "Tyranno Beat 5-60 Point",
+      "tier": "A",
+      "line": "BX",
+      "archetype": "Balance",
+      "spin": "Right",
+      "bladeName": "Tyranno Beat",
+      "ratchetName": "5-60",
+      "bitName": "Point",
+      "metaSharePercent": 2.1,
+      "winCondition": "Anti-meta khắc chế Attack nhẹ và cân kèo tốt với Cobalt Dragoon.",
+      "strengths": [
+        "Linh hoạt giữa phòng thủ và phản công",
+        "Chống Burst tốt"
+      ],
+      "counters": [
+        "Wizard Rod 1-60 Hexa trong kèo kéo dài"
+      ],
+      "recommendedLaunch": "Điều chỉnh góc nghiêng tùy đối thủ (0° hoặc 20°)",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Trung bình",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-impact-drake-960-lr",
+      "name": "Impact Drake 9-60 Low Rush",
+      "tier": "S",
+      "line": "UX",
+      "archetype": "Attack",
+      "spin": "Right",
+      "bladeName": "Impact Drake",
+      "ratchetName": "9-60",
+      "bitName": "Low Rush",
+      "metaSharePercent": 5.8,
+      "winCondition": "Kết hợp khối lượng 39g và cao su đánh bật văng đối thủ cực mạnh ở những giây đầu.",
+      "strengths": [
+        "Cao su bám và hất văng tốt",
+        "9-60 giữ chặt chống tự Burst"
+      ],
+      "counters": [
+        "Silver Wolf 9-60 Free Ball",
+        "Wizard Rod 1-60 Hexa"
+      ],
+      "recommendedLaunch": "Phóng nghiêng 20° lực mạnh để đánh vào rìa",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Trung bình",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-meteor-dragoon-960-e",
+      "name": "Meteor Dragoon 9-60 Elevate",
+      "tier": "S",
+      "line": "UX",
+      "archetype": "Balance",
+      "spin": "Left",
+      "bladeName": "Meteor Dragoon",
+      "ratchetName": "9-60",
+      "bitName": "Elevate",
+      "metaSharePercent": 5.2,
+      "winCondition": "Left-spin counter Wizard Rod với độ ổn định cao và ít tự Burst hơn.",
+      "strengths": [
+        "Cướp spin tốt ở cuối trận",
+        "9-60 chống Burst hiệu quả"
+      ],
+      "counters": [
+        "Shark Scale 3-60 Low Rush"
+      ],
+      "recommendedLaunch": "Phóng lực 75% giữ quỹ đạo bám rìa",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Khó",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-pegasus-blast-960-k",
+      "name": "Pegasus Blast 9-60 Kick",
+      "tier": "A",
+      "line": "CX",
+      "archetype": "Attack",
+      "spin": "Right",
+      "bladeName": "Pegasus Blast",
+      "cxLockChip": "Dran",
+      "cxAssistBlade": "Heavy (H)",
+      "ratchetName": "9-60",
+      "bitName": "Kick",
+      "metaSharePercent": 3.4,
+      "winCondition": "CX tấn công tốc độ cao, dùng Kick để hồi tâm khi bị đẩy lệch.",
+      "strengths": [
+        "Sát thương đòn đầu rất lớn",
+        "Giữ thăng bằng tốt hơn Flat thuần"
+      ],
+      "counters": [
+        "Combo Stamina nặng trụ tâm"
+      ],
+      "recommendedLaunch": "Flat launch dứt khoát hướng vào X-Rail",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Trung bình",
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "meta-golem-rock-160-lf",
+      "name": "Golem Rock 1-60 Low Flat",
+      "tier": "A",
+      "line": "UX",
+      "archetype": "Defense",
+      "spin": "Right",
+      "bladeName": "Golem Rock",
+      "ratchetName": "1-60",
+      "bitName": "Low Flat",
+      "metaSharePercent": 2.3,
+      "winCondition": "Anti-meta tầm siêu thấp đánh thẳng vào ratchet của đối thủ.",
+      "strengths": [
+        "Chiều cao thấp khó bị đánh trúng điểm yếu",
+        "Gây bất ngờ lớn"
+      ],
+      "counters": [
+        "Wizard Rod Free Ball"
+      ],
+      "recommendedLaunch": "Nghiêng nhẹ để né đòn đầu rồi móc gầm",
+      "recommendedStadium": "Takara Tomy Xtreme",
+      "difficulty": "Trung bình",
+      "updatedAt": "2026-12-01"
+    }
+  ],
+  "decks": [
+    {
+      "id": "deck-tricore-meta",
+      "title": "Tri-Core Meta Deck (Chuẩn Vô Địch 2026)",
+      "description": "Bộ 3 không trùng bất kỳ part nào: 1 Trụ Stamina/Defense + 1 Sát thủ Attack + 1 Counter Left-Spin.",
+      "tier": "SS",
+      "comboIds": [
+        "meta-wizard-rod-160-hexa",
+        "meta-shark-scale-360-lr",
+        "meta-cobalt-dragoon-560-e"
+      ],
+      "strategyNotes": "Dẫn điểm bằng Shark Scale, giữ thế trận bằng Wizard Rod, và dùng Cobalt Dragoon để săn Wizard Rod của đối thủ."
+    },
+    {
+      "id": "deck-double-attack-pressure",
+      "title": "Aggressive Pressure Deck (Tấn Công Áp Đảo)",
+      "description": "Tối đa hóa khả năng ghi 2-3 điểm nhanh bằng Xtreme/Over Finish, hạn chế kéo dài trận.",
+      "tier": "S",
+      "comboIds": [
+        "meta-shark-scale-360-lr",
+        "meta-aero-pegasus-160-r",
+        "meta-silver-wolf-960-fb"
+      ],
+      "strategyNotes": "Thích hợp giải First-to-4 hoặc sân Takara Tomy tiêu chuẩn khi đối thủ dùng nhiều Stamina."
+    }
+  ]
+}

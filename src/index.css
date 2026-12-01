@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #f3f5f8;
+    --bg-surface: #ffffff;
+    --bg-inset: #e9edf3;
+    --border-subtle: #d7dee8;
+    --text-primary: #111622;
+    --text-secondary: #4e596e;
+    --accent-electric: #1d6ff2;
+  }
+
+  .dark {
+    --bg-canvas: #101216;
+    --bg-surface: #171a21;
+    --bg-inset: #1f242e;
+    --border-subtle: #2a303d;
+    --text-primary: #f3f5f8;
+    --text-secondary: #9ba3b4;
+    --accent-electric: #2f81ff;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #2f81ff;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #323948;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border p-4 text-sm;
+    background-color: var(--bg-surface);
+    border-color: var(--border-subtle);
+  }
+  .panel-inset {
+    @apply rounded-lg border p-3;
+    background-color: var(--bg-inset);
+    border-color: var(--border-subtle);
+  }
+  .panel h2,
+  .panel summary {
+    @apply font-semibold;
+  }
+  summary {
+    @apply cursor-pointer;
+  }
+  .controls {
+    @apply flex flex-wrap gap-2 items-end;
+  }
+  .controls label {
+    @apply text-xs text-slate-600 dark:text-slate-300;
+  }
+  .controls select,
+  .controls input:not([type='checkbox']):not([type='radio']),
+  .field {
+    @apply block max-w-full rounded-lg border px-3 py-2 text-sm text-slate-900 dark:text-slate-100;
+    background-color: var(--bg-surface);
+    border-color: var(--border-subtle);
+  }
+  .dark .controls select,
+  .dark .controls input:not([type='checkbox']):not([type='radio']),
+  .dark .field {
+    background-color: #12151b;
+  }
+  .controls button {
+    @apply min-h-[38px] rounded-lg border px-3 py-2 text-sm font-medium cursor-pointer transition;
+    border-color: var(--border-subtle);
+    background-color: var(--bg-surface);
+  }
+  .controls button:hover:not(:disabled) {
+    border-color: #2f81ff;
+  }
+  .controls button[aria-pressed='true'] {
+    @apply bg-[#1d6ff2] text-white border-[#1d6ff2];
+  }
+  .controls button:disabled {
+    @apply opacity-45 cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#1d6ff2] hover:bg-[#175fd4] disabled:opacity-45 disabled:cursor-not-allowed px-4 py-2 text-sm font-semibold text-white transition cursor-pointer;
+  }
+  .btn-secondary {
+    @apply min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed;
+    background-color: var(--bg-surface);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: #2f81ff;
+  }
+}

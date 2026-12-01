@@ -1,0 +1,72 @@
+# BeyLab X
+
+Ứng dụng web offline-first dành cho người chơi **Beyblade X**: quản lý kho linh kiện đầy đủ (`BX / UX / CX / CX Expand`), lắp ráp combo & deck 3on3, lưu lịch sử đấu thực chiến, tra cứu & đồng bộ Meta mới nhất và benchmark tự động để tìm ra combo có tỉ lệ thắng ổn định nhất.
+
+## Tính năng chính
+
+- **Trang chủ & Benchmark (`DashboardView` & `ComparisonView`)**
+  - Xếp hạng combo cá nhân theo **Điểm Tin Cậy (Wilson Score Lower Bound, z = 1.645)** kết hợp hiệu số điểm mỗi ván (`netPointDiff`), tránh sai lệch khi số ván test còn ít.
+  - Tự động đề xuất **Đội hình 3on3 tối ưu** đạt chuẩn không trùng Blade / Ratchet / Bit (kèm kiểm tra số lượng module CX trong Kho khi bật lọc sở hữu).
+  - Phân tích đối đầu theo hệ (`Attack`, `Defense`, `Stamina`, `Balance`), theo Blade đối thủ, hiệu suất từng linh kiện riêng lẻ và so sánh trực tiếp biến thể **A/B** trên cùng tập đối thủ (`ComparisonView`).
+- **Ghi trận sân đấu & Lịch sử (`FieldLogger` & `MatchTrackerView`)**
+  - Giao diện chấm điểm 2 bên trực quan cho sân đấu (`Xtreme +3`, `Burst +2`, `Over +2`, `Spin +1`, `Hòa 0`), hoàn tác ván vừa ghi và tự động lưu trận nháp (`fieldDraft`) nếu lỡ đóng trang.
+  - Hỗ trợ thể thức `FirstTo4`, `FirstTo7`, `Deck3on3`, `Sparring` cùng nút chọn nhanh đối thủ Meta và bộ lọc lịch sử.
+- **Xưởng Build Combo & Deck 3on3 (`BuilderView`)**
+  - Hỗ trợ chọn rõ cấu hình:
+    - **BX / UX (3 món)**: `Blade + Ratchet + Bit` (hỗ trợ cả Blade tích hợp Ratchet như `Bullet Griffon` và Fusion Ratchet tích hợp Bit như `Operate`).
+    - **CX (5 món)**: `Lock Chip + Main Blade + Assist Blade + Ratchet + Bit`.
+    - **CX Expand (6 món)**: `Lock Chip + Metal Blade + Over Blade + Assist Blade + Ratchet + Bit`, tách riêng ô chọn **Over Blade** và **Assist Blade**.
+  - Đổi cấu hình giữ nguyên các part còn tương thích, tự xóa part không hợp lệ (`Over Blade` khi rời `Metal Blade`), báo lỗi trực tiếp tại ô thiếu/sai, đánh dấu combo cũ thiếu Over Blade là `Chưa xác định`, và vẫn cho lưu cấu hình hợp lệ khi thiếu số đo cân nặng cộng đồng (`Chưa đầy đủ`).
+  - Kiểm tra tự động luật giải đấu **Deck 3on3** (0 trùng Blade / Ratchet / Bit).
+- **Meta Beyblade X mới nhất (`MetaView`)**
+  - Snapshot Meta BX / UX / CX / CX Expand mới nhất (`2026.12.2`) kèm 3on3 Blueprint Deck và trạng thái đủ linh kiện theo Kho.
+  - Thẻ gọn hiển thị nhãn `CX` / `CX Expand`, ghi chú ảnh đại diện (`Ảnh: Main Blade` / `Ảnh: Metal Blade`) và phần mở rộng `Xem đủ linh kiện`.
+  - Hỗ trợ 3 cách tự cập nhật Meta: **Nhập nhanh dạng chữ**, **Import file/dán JSON**, hoặc **Fetch từ JSON URL / `/meta-latest.json`**.
+- **Kho linh kiện & Sao lưu dữ liệu (`InventoryDataView`)**
+  - Hiển thị toàn bộ **289 linh kiện** từ catalogue với **7 bộ lọc**: `Tất cả`, `Blades`, `Assist Blade (19)`, `Over Blade (8)`, `Lock Chip (30)`, `Ratchets`, `Bits`.
+  - Tìm kiếm theo tên, bí danh hoặc ký hiệu (`shortCode`, vd: `H`, `B`, `W`, `I`), xem khối lượng (`Chưa có số đo` khi thiếu), độ tương thích, đợt phát hành/nguồn gốc, đánh dấu sở hữu 1 chạm hoặc nhập số lượng CX, thêm Blade tùy chỉnh và Export/Import JSON sao lưu offline qua **IndexedDB** (`localStorage` fallback).
+
+## Công nghệ & Giao diện
+
+- **React 18** + **TypeScript 5.6** (`strict: true`) + **Vite 6**
+- **Tailwind CSS v4** với giao diện nền **Graphite Dark** mặc định + **Light Mode** tùy chọn, một màu nhấn xanh điện (`#1d6ff2` / `#2f81ff`), thanh điều hướng dưới 5 mục trên điện thoại (`390px`) và thanh điều hướng trên ở desktop.
+- **Lucide React** + khung ảnh dùng chung [`PartImage`](src/components/PartImage.tsx) căn giữa giữ đúng tỉ lệ (`object-contain`).
+- **Vitest 2** (`benchmark.test.ts`, `storage.test.ts`, `upgrades.test.ts`, `partImages.test.ts`).
+
+## Cài đặt & Chạy local
+
+```bash
+npm install
+npm run dev
+```
+
+Các lệnh kiểm tra:
+
+```bash
+npm test      # Chạy toàn bộ unit & asset tests (Vitest)
+npm run build # Kiểm tra TypeScript (tsc -b) và build production vào dist/
+npm run preview
+```
+
+## Cấu trúc thư mục
+
+- `src/types/beyblade.ts` — Kiểu dữ liệu cốt lõi cho linh kiện, combo, trận đấu, meta và benchmark.
+- [Catalogue linh kiện](src/data/catalogue.json) — Dữ liệu chuẩn gồm 289 mẫu (ID, ký hiệu, bí danh, bản phát hành, ảnh, số đo, tương thích và nguồn). Builder, Kho và Meta dùng chung qua `src/data/parts.ts` và `src/data/partImages.ts`.
+- [Báo cáo đối chiếu catalogue](docs/catalogue/README.md) — Số liệu theo loại, danh sách còn thiếu số đo và ảnh đối chiếu.
+- `public/part-images/` & `public/part-image-credits.md` — Ảnh `.webp` cục bộ và nguồn ảnh cho từng ID trong catalogue.
+- `src/data/meta.ts` & `public/meta-latest.json` — Snapshot Meta mới nhất (`LATEST_META_SNAPSHOT`) & JSON đồng bộ tĩnh.
+- `src/db/storage.ts` — Lưu trữ IndexedDB/localStorage, di trú dữ liệu cũ, Export/Import JSON và `parseQuickMetaText`.
+- `src/engine/`:
+  - `assembly.ts` — Kiểm tra lắp ráp, tính khối lượng dùng chung (`inspectAssembly`), kiểm tra tồn kho CX (`enoughModules`) và mô tả chi tiết thứ tự linh kiện (`describeComboAssembly`).
+  - `benchmark.ts` — Bộ máy tính toán Wilson score, thống kê matchup và gợi ý Deck 3on3.
+  - `comparison.ts` — So sánh biến thể A/B theo đối thủ chung từng ván.
+- `src/components/` — Các màn hình & component dùng chung (`DashboardView`, `ComparisonView`, `FieldLogger`, `MatchTrackerView`, `MetaView`, `BuilderView`, `InventoryDataView`, `ComboAssemblyBreakdown`, `PartImage`, `Badges`).
+- `tests/partImages.test.ts` — Kiểm tra 100% ID catalogue có ảnh cục bộ hợp lệ.
+- `AGENTS.md` — Tài liệu kiến trúc, luồng end-to-end, quy ước code và quy trình bắt buộc cập nhật doc sau mỗi lần nâng cấp.
+
+## Quy trình cập nhật sau mỗi lần nâng cấp
+
+Mỗi lần nâng cấp tính năng, catalogue, meta hoặc giao diện, cần thực hiện đủ 3 bước:
+1. **Kiểm tra nối thông luồng liên quan**: `catalogue.json` / `storage.ts` (giữ tương thích dữ liệu & backup cũ) -> `Kho` (lọc, tìm theo tên & ký hiệu, đánh dấu sở hữu) -> `Builder` (chọn cấu hình `BX/UX`, `CX`, `CX Expand`, kiểm tra tương thích, xử lý thiếu số đo) -> `Meta` & `Deck 3on3` & `Dashboard` (hiển thị qua `ComboAssemblyBreakdown`).
+2. **Cập nhật đồng bộ tài liệu**: cập nhật `AGENTS.md`, `README.md` và `docs/catalogue/README.md` (nếu đổi dữ liệu catalogue).
+3. **Xác nhận kiểm thử**: thêm/cập nhật test tương ứng, chạy `npm test`, `npm run build` và kiểm tra giao diện thực tế ở cả desktop lẫn mobile (`390px`).

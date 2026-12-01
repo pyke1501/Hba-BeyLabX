@@ -1,0 +1,518 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Compass, Home, Moon, PackageCheck, Sun, Swords, Wrench } from 'lucide-react';
+import { BuilderView } from './components/BuilderView';
+import { ComparisonView } from './components/ComparisonView';
+import { DashboardView } from './components/DashboardView';
+import { FieldLogger } from './components/FieldLogger';
+import { InventoryDataView } from './components/InventoryDataView';
+import { MatchTrackerView } from './components/MatchTrackerView';
+import { MetaView } from './components/MetaView';
+import {
+  AppPersistedState,
+  createDefaultState,
+  getAllParts,
+  loadAppState,
+  saveAppState,
+} from './db/storage';
+import { enoughModules, inspectAssembly } from './engine/assembly';
+import {
+  computeComboBenchmarks,
+  computePartBenchmarks,
+  recommendBest3on3Deck,
+} from './engine/benchmark';
+import {
+  BeyCombo,
+  BladePart,
+  Deck3on3,
+  MatchRecord,
+  MetaComboEntry,
+  MetaSnapshot,
+  RecommendedDeck3on3,
+} from './types/beyblade';
+
+type NavTab = 'dashboard' | 'builder' | 'matches' | 'meta' | 'inventory';
+
+export const App: React.FC = () => {
+  const [state, setState] = useState<AppPersistedState | null>(null);
+  const [ownedOnly, setOwnedOnly] = useState(false);
+  const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  const [openLoggerOnMatchTab, setOpenLoggerOnMatchTab] = useState(false);
+  const [pendingScrollTarget, setPendingScrollTarget] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('beylab_theme_v2');
+      return saved ? saved === 'dark' : true;
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('beylab_theme_v2', isDark ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+  }, [isDark]);
+
+  useEffect(() => {
+    let mounted = true;
+    void loadAppState().then((loaded) => {
+      if (mounted) setState(loaded);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (state)
+      void saveAppState(state).catch(() =>
+        setToast('Chưa lưu được dữ liệu trên thiết bị. Hãy xuất bản sao lưu.'),
+      );
+  }, [state]);
+
+  useEffect(() => {
+    if (!pendingScrollTarget) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(pendingScrollTarget);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setPendingScrollTarget(null);
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [activeTab, pendingScrollTarget]);
+
+  const updateState = (updater: (prev: AppPersistedState) => AppPersistedState) => {
+    setState((prev) => (prev ? updater(prev) : prev));
+  };
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((curr) => (curr === msg ? null : curr));
+    }, 3000);
+  };
+
+  const parts = useMemo(
+    () => (state ? getAllParts(state) : { blades: [], ratchets: [], bits: [] }),
+    [state?.customBlades, state?.customRatchets, state?.customBits],
+  );
+
+  const benchmarks = useMemo(() => {
+    if (!state) return [];
+    return computeComboBenchmarks(state.combos, state.matches, state.metaSnapshot);
+  }, [state?.combos, state?.matches, state?.metaSnapshot]);
+
+  const partBenchmarks = useMemo(() => {
+    if (!state) return [];
+    return computePartBenchmarks(state.combos, state.matches);
+  }, [state?.combos, state?.matches]);
+
+  const recommendedDeck = useMemo(() => {
+    if (!state) return null;
+    const available = new Map(
+      state.combos.map((c) => [c.id, inspectAssembly(c, parts, state.inventory)]),
+    );
+    const candidates = benchmarks.filter(
+      (b) => available.has(b.comboId) && (!ownedOnly || available.get(b.comboId)?.available),
+    );
+    return recommendBest3on3Deck(
+      candidates,
+      ownedOnly
+        ? (triple) =>
+            enoughModules(
+              triple.map((b) => available.get(b.comboId)!.cxIds),
+              state.inventory,
+            )
+        : undefined,
+    );
+  }, [benchmarks, state?.combos, state?.inventory, parts, ownedOnly]);
+
+  if (!state) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-slate-500 dark:text-slate-400 text-sm">
+        Đang tải dữ liệu BeyLab X...
+      </div>
+    );
+  }
+
+  const navigateTo = (tab: NavTab, options?: { openLogger?: boolean; scrollToId?: string }) => {
+    setOpenLoggerOnMatchTab(Boolean(options?.openLogger));
+    setPendingScrollTarget(options?.scrollToId ?? null);
+    setActiveTab(tab);
+  };
+
+  const handleAddMatch = (match: MatchRecord) => {
+    updateState((prev) => ({
+      ...prev,
+      matches: [match, ...prev.matches],
+    }));
+    showToast(`Đã lưu trận đấu (${match.myScore} – ${match.opponentScore}).`);
+  };
+
+  const handleDeleteMatch = (matchId: string) => {
+    updateState((prev) => ({
+      ...prev,
+      matches: prev.matches.filter((m) => m.id !== matchId),
+    }));
+    showToast('Đã xóa trận đấu.');
+  };
+
+  const handleSaveMetaCombo = (metaCombo: MetaComboEntry) => {
+    const { blade, ratchet, bit, weight } = inspectAssembly(metaCombo, parts, state.inventory);
+    const newCombo: BeyCombo = {
+      id: `combo-${Date.now()}`,
+      name: metaCombo.name,
+      line: metaCombo.line,
+      bladeId: blade?.id ?? '',
+      bladeName: blade?.name ?? metaCombo.bladeName,
+      cxOverBlade: metaCombo.cxOverBlade,
+      cxLockChip: metaCombo.cxLockChip,
+      cxAssistBlade: metaCombo.cxAssistBlade,
+      ratchetId: ratchet?.id ?? '',
+      ratchetName: ratchet?.name ?? metaCombo.ratchetName,
+      bitId: bit?.id ?? '',
+      bitName: bit?.name ?? metaCombo.bitName,
+      archetype: metaCombo.archetype,
+      spin: metaCombo.spin,
+      totalWeightGrams: weight,
+      source: 'meta',
+      metaTier: metaCombo.tier,
+      notes: metaCombo.winCondition,
+      createdAt: new Date().toISOString(),
+    };
+
+    updateState((prev) => ({
+      ...prev,
+      combos: [newCombo, ...prev.combos],
+    }));
+    showToast(`Đã lưu "${metaCombo.name}" vào danh sách combo.`);
+  };
+
+  const handleUpdateMetaSnapshot = (snapshot: MetaSnapshot, feedUrl?: string) => {
+    updateState((prev) => ({
+      ...prev,
+      metaSnapshot: snapshot,
+      metaFeedUrl: feedUrl !== undefined ? feedUrl : prev.metaFeedUrl,
+    }));
+    showToast(`Đã cập nhật Meta ${snapshot.version}.`);
+  };
+
+  const handleAddCombo = (combo: BeyCombo) => {
+    updateState((prev) => ({
+      ...prev,
+      combos: [combo, ...prev.combos],
+    }));
+    showToast(`Đã lưu combo "${combo.name}".`);
+  };
+
+  const handleDeleteCombo = (id: string) => {
+    if (
+      state.decks.some((d) => d.comboIds.includes(id)) &&
+      !window.confirm('Xóa combo và các deck đang sử dụng combo này?')
+    )
+      return;
+    updateState((prev) => ({
+      ...prev,
+      combos: prev.combos.filter((c) => c.id !== id),
+      decks: prev.decks.filter((d) => !d.comboIds.includes(id)),
+      matches: prev.matches.map((m) => ({
+        ...m,
+        rounds: m.rounds.map((r) =>
+          r.myComboId === id && !r.comboSnapshot
+            ? { ...r, comboSnapshot: prev.combos.find((c) => c.id === id) }
+            : r,
+        ),
+      })),
+    }));
+    showToast('Đã xóa combo.');
+  };
+
+  const handleAddDeck = (deck: Deck3on3) => {
+    updateState((prev) => ({
+      ...prev,
+      decks: [deck, ...prev.decks],
+    }));
+    showToast(`Đã lưu Deck "${deck.name}".`);
+  };
+
+  const handleDeleteDeck = (id: string) => {
+    updateState((prev) => ({
+      ...prev,
+      decks: prev.decks.filter((d) => d.id !== id),
+    }));
+  };
+
+  const handleSaveRecommendedDeck = (rec: RecommendedDeck3on3) => {
+    const ids: [string, string, string] = [
+      rec.combos[0].comboId,
+      rec.combos[1].comboId,
+      rec.combos[2].comboId,
+    ];
+    handleAddDeck({
+      id: `deck-rec-${Date.now()}`,
+      name: `Deck Tối Ưu (${rec.averageWinRate.toFixed(0)}% Win)`,
+      comboIds: ids,
+      notes: rec.reason,
+      createdAt: new Date().toISOString(),
+    });
+  };
+
+  const handleToggleOwned = (type: 'blade' | 'ratchet' | 'bit', id: string) => {
+    updateState((prev) => {
+      const key =
+        type === 'blade' ? 'ownedBladeIds' : type === 'ratchet' ? 'ownedRatchetIds' : 'ownedBitIds';
+      const list = prev.inventory[key];
+      const nextList = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      return {
+        ...prev,
+        inventory: {
+          ...prev.inventory,
+          [key]: nextList,
+        },
+      };
+    });
+  };
+
+  const handleAddCustomBlade = (blade: BladePart) => {
+    updateState((prev) => ({
+      ...prev,
+      customBlades: [blade, ...prev.customBlades],
+      inventory: {
+        ...prev.inventory,
+        ownedBladeIds: [blade.id, ...prev.inventory.ownedBladeIds],
+      },
+    }));
+  };
+
+  const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'dashboard', label: 'Trang chủ', icon: <Home className="w-4 h-4" /> },
+    { id: 'builder', label: 'Lắp combo', icon: <Wrench className="w-4 h-4" /> },
+    { id: 'matches', label: 'Ghi trận', icon: <Swords className="w-4 h-4" /> },
+    { id: 'meta', label: 'Meta', icon: <Compass className="w-4 h-4" /> },
+    { id: 'inventory', label: 'Kho', icon: <PackageCheck className="w-4 h-4" /> },
+  ];
+
+  return (
+    <div className="min-h-screen pb-24 md:pb-10">
+      {/* Top Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-[#2a303d] bg-white/95 dark:bg-[#14171d]/95 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => navigateTo('dashboard')}
+            className="flex items-center gap-2.5 text-left cursor-pointer"
+          >
+            <div className="w-8 h-8 rounded-lg bg-[#1d6ff2] text-white font-extrabold text-sm flex items-center justify-center tracking-tight">
+              BX
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-bold text-slate-900 dark:text-white text-[15px] tracking-tight">
+                BeyLab X
+              </span>
+              <span className="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                Meta {state.metaSnapshot.version}
+              </span>
+            </div>
+          </button>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+            {navItems.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => navigateTo(item.id)}
+                  className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                    active
+                      ? 'bg-[#1d6ff2] text-white'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-[#1f242e]'
+                  }`}
+                >
+                  {item.icon}
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            onClick={() => setIsDark((d) => !d)}
+            className="p-2 rounded-lg border border-slate-200 dark:border-[#2a303d] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1f242e] transition cursor-pointer"
+            title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Graphite Tối'}
+            aria-label="Đổi giao diện Sáng/Tối"
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5">
+        {activeTab === 'dashboard' && (
+          <>
+            <DashboardView
+              ownedOnly={ownedOnly}
+              onOwnedOnly={setOwnedOnly}
+              benchmarks={benchmarks}
+              partBenchmarks={partBenchmarks}
+              recommendedDeck={recommendedDeck}
+              matches={state.matches}
+              combos={state.combos}
+              decks={state.decks}
+              onQuickLogMatch={() => navigateTo('matches', { openLogger: true })}
+              onOpenBuilder={() => navigateTo('builder')}
+              onOpenDecks={() => navigateTo('builder', { scrollToId: 'deck-3on3' })}
+              onOpenData={() => navigateTo('inventory', { scrollToId: 'data-management' })}
+              onSaveRecommendedDeck={handleSaveRecommendedDeck}
+            />
+            <ComparisonView
+              combos={state.combos}
+              matches={state.matches}
+              onOpenBuilder={() => navigateTo('builder')}
+            />
+          </>
+        )}
+
+        {activeTab === 'matches' && (
+          <div className="space-y-5">
+            <FieldLogger
+              draft={state.fieldDraft}
+              decks={state.decks}
+              combos={state.combos}
+              onDraft={(fieldDraft) => updateState((prev) => ({ ...prev, fieldDraft }))}
+              onFinish={(match) =>
+                updateState((prev) => ({
+                  ...prev,
+                  fieldDraft: undefined,
+                  matches: [match, ...prev.matches.filter((m) => m.id !== match.id)],
+                }))
+              }
+            />
+            <MatchTrackerView
+              onEditMatch={(record) =>
+                updateState((prev) => ({
+                  ...prev,
+                  matches: prev.matches.map((m) => (m.id === record.id ? record : m)),
+                }))
+              }
+              combos={state.combos}
+              blades={parts.blades}
+              matches={state.matches}
+              onAddMatch={handleAddMatch}
+              onDeleteMatch={handleDeleteMatch}
+              initialOpenLogger={openLoggerOnMatchTab}
+            />
+          </div>
+        )}
+
+        {activeTab === 'meta' && (
+          <MetaView
+            availability={(combo) => inspectAssembly(combo, parts, state.inventory)}
+            metaSnapshot={state.metaSnapshot}
+            savedCombos={state.combos}
+            metaFeedUrl={state.metaFeedUrl}
+            onSaveMetaCombo={handleSaveMetaCombo}
+            onUpdateMetaSnapshot={handleUpdateMetaSnapshot}
+          />
+        )}
+
+        {activeTab === 'builder' && (
+          <BuilderView
+            blades={parts.blades}
+            ratchets={parts.ratchets}
+            bits={parts.bits}
+            combos={state.combos}
+            decks={state.decks}
+            inventory={state.inventory}
+            metaSnapshot={state.metaSnapshot}
+            onAddCombo={handleAddCombo}
+            onDeleteCombo={handleDeleteCombo}
+            onAddDeck={handleAddDeck}
+            onDeleteDeck={handleDeleteDeck}
+          />
+        )}
+
+        {activeTab === 'inventory' && (
+          <InventoryDataView
+            onQuantity={(id, quantity) =>
+              updateState((prev) => ({
+                ...prev,
+                inventory: {
+                  ...prev.inventory,
+                  cxQuantities: { ...prev.inventory.cxQuantities, [id]: quantity },
+                },
+              }))
+            }
+            state={state}
+            blades={parts.blades}
+            ratchets={parts.ratchets}
+            bits={parts.bits}
+            onToggleOwned={handleToggleOwned}
+            onAddCustomBlade={handleAddCustomBlade}
+            onImportState={(restored) => {
+              updateState(() => restored);
+            }}
+            onResetSampleData={() => {
+              const def = createDefaultState();
+              updateState(() => def);
+            }}
+            onClearMatchesOnly={() => {
+              updateState((prev) => ({ ...prev, matches: [] }));
+            }}
+          />
+        )}
+      </main>
+
+      {/* Mobile Bottom Nav */}
+      <nav
+        aria-label="Điều hướng di động"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-[#2a303d] bg-white/95 dark:bg-[#14171d]/95 backdrop-blur-md grid grid-cols-5"
+      >
+        {navItems.map((item) => {
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={active ? 'page' : undefined}
+              onClick={() => navigateTo(item.id)}
+              className={`min-h-[58px] py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold cursor-pointer transition ${
+                active
+                  ? 'text-[#1d6ff2] dark:text-[#4d97ff]'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Toast */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-20 md:bottom-6 right-4 z-40 rounded-lg border border-[#2a303d] bg-[#171a21] text-white px-4 py-2.5 shadow-xl text-xs font-medium"
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;

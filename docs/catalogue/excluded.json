@@ -1,0 +1,35 @@
+{
+  "noRelease": [
+    [
+      "VanishLucifer"
+    ],
+    [
+      "MO"
+    ]
+  ],
+  "excludedProducts": [
+    "CX-00 Starter BahamutBlitz BX1-50I Metal Coat: Black",
+    "UX-22 Starter VanishLucifer WW",
+    "BX-55-1 Random Booster Vol. 12",
+    "BX-55-2 Random Booster Vol. 12",
+    "BX-55-3 Random Booster Vol. 12",
+    "BX-55-4 Random Booster Vol. 12",
+    "BX-55-5 Random Booster Vol. 12",
+    "BX-55-6 Random Booster Vol. 12",
+    "Lightning Hunters Multipack"
+  ],
+  "brokenRefs": [],
+  "pendingReleaseConfirmation": [
+    {
+      "id": "chip-kid",
+      "name": "Kid",
+      "release": {
+        "id": "Product_CX-00_KidHunt",
+        "name": "CX-00 KidHunt K4-70TK (Metal Coat: White)",
+        "date": null,
+        "url": "https://github.com/catgamer109/Beydex-Public-Resources/blob/b838c17e5184c0b5c8a32b041fdc3905cacd4707/beyblade-data.ts"
+      },
+      "announcement": "https://websunday.net/98914/"
+    }
+  ]
+}
