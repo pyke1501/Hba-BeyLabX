@@ -1157,7 +1157,7 @@ export const BuilderView: React.FC<BuilderViewProps> = ({
           </div>
         </div>
 
-        {/* Deck 3on3 */}
+        {/*HBA Deck 3on3 */}
         <div id="deck-3on3" className="panel p-5 space-y-4 scroll-mt-20">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#D6B25E]" />
