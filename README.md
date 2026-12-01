@@ -56,6 +56,16 @@ Dùng Node.js 24, chạy `npm ci`, `npm test` và `npm run build`. Worker `hba-b
 
 Feed Meta chỉ nhận URL HTTPS cùng website hoặc từ `raw.githubusercontent.com`. Lần tải có giới hạn 10 giây và 2 MiB. Có thể nhập JSON từ nguồn khác qua tệp hoặc dán nội dung. Giới hạn Meta là 2 MiB và backup Kho là 25 MiB. Trước khi phát hành, kiểm tra header trên URL preview, ảnh, đồng bộ Meta và xuất/nhập backup.
 
+### Đổi địa chỉ `workers.dev`
+
+URL có dạng `<tên-worker>.<tên-miền-phụ-tài-khoản>.workers.dev`. Để đổi phần giữa thành tên trung tính, mở trang tổng quan **Workers & Pages** của tài khoản Cloudflare, chọn **Change** cạnh **Your subdomain**, nhập tên mới rồi lưu. Ví dụ, nếu chọn được `hba-lab`, địa chỉ app sẽ là `https://hba-beylabx.hba-lab.workers.dev/`. Thay đổi áp dụng cho các Worker dùng `workers.dev` trong cùng tài khoản, nên cần cập nhật các link đã chia sẻ. [Hướng dẫn đổi tên miền phụ](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
+
+Nếu chỉ cần gắn tên miền riêng cho BeyLab X, mở Worker **hba-beylabx → Settings → Domains & Routes → Add → Custom Domain**. [Hướng dẫn gắn tên miền riêng](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+
+1. Trước khi đổi địa chỉ, vào **Kho → Export JSON** trên URL cũ bằng hồ sơ trình duyệt đang chứa dữ liệu.
+2. Mở URL mới và vào **Kho → Import JSON**. Kiểm tra lại combo, deck, kho linh kiện và lịch sử trận. IndexedDB và localStorage lưu dữ liệu riêng theo từng địa chỉ trang web.
+3. Kiểm tra URL mới tải được qua HTTPS, HTTP chuyển hướng 308 và Meta tích hợp đồng bộ được. Nếu dùng feed Meta cùng website với URL cũ, cập nhật URL feed sang địa chỉ mới. [MDN về dữ liệu theo origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+
 ## Cấu trúc thư mục
 
 - `src/types/beyblade.ts` — Kiểu dữ liệu cốt lõi cho linh kiện, combo, trận đấu, meta và benchmark.
